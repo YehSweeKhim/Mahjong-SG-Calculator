@@ -1,7 +1,8 @@
 /// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
-import react from '@vitejs/plugin-react';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
+import babel from '@rolldown/plugin-babel';
 import { VitePWA } from 'vite-plugin-pwa';
 
 /** The installed app and its offline cache: after one visit everything the app needs is on the phone. */
@@ -57,7 +58,15 @@ const contentSecurityPolicy: Plugin = {
 };
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), pwa, contentSecurityPolicy],
+  plugins: [
+    react(),
+    // The React Compiler memoizes components for us, so a tap re-renders only what changed. Not while testing: coverage
+    // would count the branches it adds ("has this changed?"), which no test can reach, and fail the thresholds
+    ...(process.env.VITEST ? [] : [babel({ presets: [reactCompilerPreset()] })]),
+    tailwindcss(),
+    pwa,
+    contentSecurityPolicy,
+  ],
   // `@/` means src/, read from tsconfig.json's paths (Vite's documented resolve.tsconfigPaths)
   resolve: { tsconfigPaths: true },
   test: {

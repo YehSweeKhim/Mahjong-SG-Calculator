@@ -1,3 +1,4 @@
+import { memo, useCallback, useEffect, useRef } from 'react';
 import { WINDS, BONUS_TILES, bonusTileInfo, scoresForSeat, type BonusTileId, type BonusTileInfo, type Wind } from '@/rules';
 import { WithChinese } from '@/components/WithChinese';
 import { Hint } from './Hint';
@@ -21,53 +22,70 @@ interface Props {
   onRobbedFlowerChange: (on: boolean) => void;
 }
 
+interface BonusTileProps {
+  info: BonusTileInfo;
+  held: boolean;
+  /** It scores for your seat, so it has the gold dot */
+  scores: boolean;
+  onToggle: (id: BonusTileId, source: HTMLElement) => void;
+}
+
+/** One flower or animal. It takes plain values, so tapping one re-renders it alone and not all twelve. */
+const BonusTile = memo(function BonusTile({ info: { id, name, kind, chinese }, held, scores, onToggle }: BonusTileProps) {
+  return (
+    <div className="flex w-(--tile) flex-col items-center gap-1 max-tablet:w-[calc((100%-32px)/9)]">
+      <TileButton
+        className={cn(held && TILE_GLOW)}
+        aria-pressed={held}
+        aria-label={`${kind === 'flower' ? `${name} flower` : name}${scores ? ', scores for you' : ''}`}
+        onClick={(event) => {
+          onToggle(id, event.currentTarget);
+        }}
+      >
+        <Tile id={id} />
+        {scores && (
+          <span className="absolute top-0.5 left-0.5 size-2 rounded-full bg-gold shadow-[0_0_0_1.5px_var(--paper)]" aria-hidden="true" />
+        )}
+        {held && (
+          <span
+            className="absolute -top-1.25 -right-1.25 inline-flex size-[18px] items-center justify-center rounded-full bg-gold text-caption leading-none font-extrabold text-gold-foreground shadow-[0_0_0_2px_var(--paper)]"
+            aria-hidden="true"
+          >
+            ✓
+          </span>
+        )}
+      </TileButton>
+      {chinese && (
+        // The animal art has no words on it, so each animal is named in English and Chinese
+        <span
+          className="text-center text-[9.5px] leading-[1.15] font-semibold text-muted-foreground max-tablet:text-[8.5px]"
+          aria-hidden="true"
+        >
+          {name}
+          <span className="block text-[10.5px] font-medium">{chinese}</span>
+        </span>
+      )}
+    </div>
+  );
+});
+
 /**
  * Flowers & animals: the 12 bonus tiles, tapped to hold. A gold dot marks the ones that score for your seat;
  * a held tile lifts with a gold glow and a check. Two switches appear only when they matter.
  */
 export function BonusTiles({ bonus, seatWind, anYao, chasingPingHu, onToggle, onHeldAtStartChange, onRobbedFlowerChange }: Props) {
+  // A tap goes to the latest handler, so the tiles can keep the same `onToggle` and skip re-rendering with the rest
+  const latest = useRef(onToggle);
+  useEffect(() => {
+    latest.current = onToggle;
+  });
+  const toggle = useCallback((id: BonusTileId, source: HTMLElement) => latest.current(id, source), []);
   const flowers = bonus.tiles.filter((id) => bonusTileInfo(id).kind === 'flower').length;
   const flowerTiles = BONUS_TILES.filter((t) => t.kind === 'flower');
   const animalTiles = BONUS_TILES.filter((t) => t.kind === 'animal');
-  const tile = ({ id, name, kind, chinese }: BonusTileInfo) => {
-    const held = bonus.tiles.includes(id);
-    const scores = scoresForSeat(id, seatWind);
-    return (
-      <div key={id} className="flex w-(--tile) flex-col items-center gap-1 max-tablet:w-[calc((100%-32px)/9)]">
-        <TileButton
-          className={cn(held && TILE_GLOW)}
-          aria-pressed={held}
-          aria-label={`${kind === 'flower' ? `${name} flower` : name}${scores ? ', scores for you' : ''}`}
-          onClick={(event) => {
-            onToggle(id, event.currentTarget);
-          }}
-        >
-          <Tile id={id} />
-          {scores && (
-            <span className="absolute top-0.5 left-0.5 size-2 rounded-full bg-gold shadow-[0_0_0_1.5px_var(--paper)]" aria-hidden="true" />
-          )}
-          {held && (
-            <span
-              className="absolute -top-1.25 -right-1.25 inline-flex size-[18px] items-center justify-center rounded-full bg-gold text-caption leading-none font-extrabold text-gold-foreground shadow-[0_0_0_2px_var(--paper)]"
-              aria-hidden="true"
-            >
-              ✓
-            </span>
-          )}
-        </TileButton>
-        {chinese && (
-          // The animal art has no words on it, so each animal is named in English and Chinese
-          <span
-            className="text-center text-[9.5px] leading-[1.15] font-semibold text-muted-foreground max-tablet:text-[8.5px]"
-            aria-hidden="true"
-          >
-            {name}
-            <span className="block text-[10.5px] font-medium">{chinese}</span>
-          </span>
-        )}
-      </div>
-    );
-  };
+  const tile = (info: BonusTileInfo) => (
+    <BonusTile key={info.id} info={info} held={bonus.tiles.includes(info.id)} scores={scoresForSeat(info.id, seatWind)} onToggle={toggle} />
+  );
   return (
     <Panel
       title="Flowers & animals"

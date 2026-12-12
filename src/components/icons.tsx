@@ -246,6 +246,27 @@ export function SlidersIcon() {
   );
 }
 
+/** A calculator: the payout calculator */
+export function CalculatorIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="4" y="2" width="16" height="20" rx="2" />
+      <path d="M8 6h8M16 14v4" />
+      <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01" />
+    </svg>
+  );
+}
+
 /** An open book: the rules */
 export function BookIcon() {
   return (

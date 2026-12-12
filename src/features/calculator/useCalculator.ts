@@ -33,7 +33,6 @@ export function useCalculator(settings: DeviceSettings) {
   const [quickTai, setQuickTai] = useState(3);
   const [instantCounts, setInstantCounts] = useState<InstantCounts>(NO_INSTANT_PAYOUTS);
   const [addInstantToTotal, setAddInstantToTotal] = useState(true);
-  const [receiptOpen, setReceiptOpen] = useState(false);
   /** The Compass folded away on a phone, once its winds are set */
   const [compassFolded, setCompassFolded] = useState(false);
 
@@ -111,8 +110,6 @@ export function useCalculator(settings: DeviceSettings) {
     setAddInstantToTotal,
     compassFolded,
     setCompassFolded,
-    receiptOpen,
-    toggleReceipt: () => setReceiptOpen((open) => !open),
     quickPayout,
     handResult,
     /** There is a whole hand to pay for, so the payout card asks how it was won */

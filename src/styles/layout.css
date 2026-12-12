@@ -10,7 +10,7 @@
 /* On a phone the nav floats over the bottom of the page, so room is left for it */
 @media (max-width: 720px) {
   .app-container {
-    padding-bottom: 72px;
+    padding-bottom: 88px;
   }
 }
 /* The calculator gets more under its last card (Build hand's tiles, Quick tai's steppers), so it can be scrolled well up from the bottom edge to tap */

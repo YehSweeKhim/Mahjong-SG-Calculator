@@ -27,7 +27,7 @@ export function WinToggle({ value, onChange }: Props) {
         onValueChange={(next) => onChange(next as WinMethod)}
         className="relative inline-flex gap-0.5 rounded-full bg-cream/14 p-0.75 shadow-toggle-ring"
       >
-        <SlidingThumb selector="[data-checked]" />
+        <SlidingThumb selector="[data-checked]" choice={value} />
         {OPTIONS.map(({ value: v, label }) => (
           <RadioGroupItem
             key={v}

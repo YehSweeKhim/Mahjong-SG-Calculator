@@ -9,7 +9,7 @@ afterEach(() => delete (HTMLElement.prototype as unknown as Record<string, unkno
 function Control({ chosen }: { chosen?: 'one' | 'two' }) {
   return (
     <div data-testid="track">
-      <SlidingThumb selector="[data-on]" />
+      <SlidingThumb selector="[data-on]" choice={chosen} />
       <button type="button" data-on={chosen === 'one' || undefined}>
         One
       </button>
@@ -26,6 +26,23 @@ describe('SlidingThumb', () => {
 
     expect(getByTestId('track')).toHaveAttribute('data-thumb', 'ready');
     expect((getByTestId('track').firstElementChild as HTMLElement).style.width).toBe('80px');
+  });
+
+  it('slides to the newly chosen option', () => {
+    // Where each option sits: the second is 80px along
+    Object.defineProperty(HTMLElement.prototype, 'offsetLeft', { configurable: true, get: () => 0 });
+    const left = vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.textContent === 'Two' ? 80 : 0;
+    });
+    const { getByTestId, rerender } = render(<Control chosen="one" />);
+    const thumb = getByTestId('track').firstElementChild as HTMLElement;
+    expect(thumb.style.translate).toBe('0px');
+
+    rerender(<Control chosen="two" />);
+
+    expect(thumb.style.translate).toBe('80px');
+    left.mockRestore();
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>).offsetLeft;
   });
 
   it('goes away when nothing is chosen, as on a page the nav has no tab for', () => {

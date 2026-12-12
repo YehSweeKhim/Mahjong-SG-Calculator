@@ -9,6 +9,7 @@ import { easeHeight } from '@/lib/motion';
  */
 export function useSmoothPayout(stage: string | undefined) {
   const before = useRef<{ stage?: string; height: number }>({ height: 0 });
+  const watcher = useRef<ResizeObserver>(undefined);
   // After every render, to know how tall the card was when the next one changes it
   useLayoutEffect(() => {
     const card = findTarget(MOTION.payout);
@@ -16,5 +17,13 @@ export function useSmoothPayout(stage: string | undefined) {
     const height = card.offsetHeight;
     if (stage && before.current.stage && stage !== before.current.stage) easeHeight(card, before.current.height);
     before.current = { stage, height };
+    // The card also changes height without the page redrawing (the receipt under it opens), so it is watched too
+    if (typeof ResizeObserver === 'undefined') return;
+    watcher.current?.disconnect();
+    watcher.current = new ResizeObserver(() => {
+      if (findTarget(MOTION.payout) === card) before.current.height = card.offsetHeight;
+    });
+    watcher.current.observe(card);
   });
+  useLayoutEffect(() => () => watcher.current?.disconnect(), []);
 }

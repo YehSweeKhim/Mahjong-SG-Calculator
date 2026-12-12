@@ -1,5 +1,5 @@
 import { findTarget, MOTION, target, targetSelector, type MotionTarget } from '@/lib/motionTargets';
-import type { Ref } from 'react';
+import { useState, type ReactNode, type Ref } from 'react';
 import { bonusInstantPayouts, handInstantPayouts, MIN_TAI, type Wind, type DeclaredSet, totalCollected } from '@/rules';
 import type { DeviceSettings } from '@/lib/deviceSettings';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -42,6 +42,18 @@ function arrive(source: HTMLElement, slot: MotionTarget, add: () => void) {
   requestAnimationFrame(() => flyToSlot(source, findTarget(slot)));
 }
 
+/**
+ * Holds whether the receipt under the payout card is open. It lives here and not in the page's state, so opening it
+ * re-renders the card alone: re-rendering the whole page (tile grid, panels, every button) took longer than the
+ * animation's frames and made it stutter.
+ */
+function Receipt({ children }: { children: (open: boolean, toggle: () => void) => ReactNode }) {
+  const [open, setOpen] = useState(false);
+  // On a phone what is under the card, the receipt or what you could win, opens and shuts
+  const toggle = () => foldSection(() => setOpen((was) => !was), targetSelector(MOTION.receipt), !open);
+  return children(open, toggle);
+}
+
 /** The Calculate page: the mode switch, the hand (with its Compass) or Quick tai inputs, and the payout (which asks how you won). */
 export function CalculatorPage({ calc, settings, onRoundWindChange, onOpenRule, payoutRef }: Props) {
   const { mode, hand, handResult } = calc;
@@ -67,8 +79,6 @@ export function CalculatorPage({ calc, settings, onRoundWindChange, onOpenRule, 
   const robbedGang = mode === 'buildHand' && handResult && calc.winMethod === 'discard' && (
     <RobbedGang checked={hand.robbedGang} onChange={(on) => calc.dispatchHand({ type: 'setRobbedGang', on })} />
   );
-  // On a phone what is under the card, the receipt or what you could win, opens and shuts
-  const toggleReceipt = () => foldSection(calc.toggleReceipt, targetSelector(MOTION.receipt), !calc.receiptOpen);
   // Read out by a screen reader when it changes. It stays on the page while the two payout cards swap
   const payout = built ? built.payout : mode === 'quickTai' ? calc.quickPayout : undefined;
   // The same total the card shows, with the instant payouts in it if they are being added
@@ -195,37 +205,41 @@ export function CalculatorPage({ calc, settings, onRoundWindChange, onOpenRule, 
           </>
         )}
       </div>
-      {mode === 'buildHand' && !built ? (
-        <PendingPayoutCard
-          settings={settings}
-          receiptOpen={calc.receiptOpen}
-          onToggleReceipt={toggleReceipt}
-          instant={handInstantPayouts({ declared: hand.sets, bonus: hand.bonus, seatWind: calc.seatWind }, settings).instantPayouts}
-          tilesToGo={handCapacity(hand.sets) - hand.rack.tiles.length}
-          empty={hand.rack.tiles.length === 0 && hand.sets.length === 0}
-          winToggle={winToggle}
-          robbedGang={robbedGang}
-          problem={problem}
-          notes={handResult?.status === 'notAWin' ? handResult.notes : undefined}
-          onOpenRule={onOpenRule}
-          cardRef={payoutRef}
-        />
-      ) : (
-        <PayoutCard
-          payout={built ? built.payout : calc.quickPayout}
-          taiLines={built?.taiLines}
-          notes={built?.notes}
-          onOpenRule={onOpenRule}
-          cardRef={payoutRef}
-          uncappedTai={built?.uncappedTai}
-          winToggle={winToggle}
-          robbedGang={robbedGang}
-          addInstantToTotal={calc.addInstantToTotal}
-          onAddInstantToTotalChange={calc.setAddInstantToTotal}
-          receiptOpen={calc.receiptOpen}
-          onToggleReceipt={toggleReceipt}
-        />
-      )}
+      <Receipt>
+        {(receiptOpen, onToggleReceipt) =>
+          mode === 'buildHand' && !built ? (
+            <PendingPayoutCard
+              settings={settings}
+              receiptOpen={receiptOpen}
+              onToggleReceipt={onToggleReceipt}
+              instant={handInstantPayouts({ declared: hand.sets, bonus: hand.bonus, seatWind: calc.seatWind }, settings).instantPayouts}
+              tilesToGo={handCapacity(hand.sets) - hand.rack.tiles.length}
+              empty={hand.rack.tiles.length === 0 && hand.sets.length === 0}
+              winToggle={winToggle}
+              robbedGang={robbedGang}
+              problem={problem}
+              notes={handResult?.status === 'notAWin' ? handResult.notes : undefined}
+              onOpenRule={onOpenRule}
+              cardRef={payoutRef}
+            />
+          ) : (
+            <PayoutCard
+              payout={built ? built.payout : calc.quickPayout}
+              taiLines={built?.taiLines}
+              notes={built?.notes}
+              onOpenRule={onOpenRule}
+              cardRef={payoutRef}
+              uncappedTai={built?.uncappedTai}
+              winToggle={winToggle}
+              robbedGang={robbedGang}
+              addInstantToTotal={calc.addInstantToTotal}
+              onAddInstantToTotalChange={calc.setAddInstantToTotal}
+              receiptOpen={receiptOpen}
+              onToggleReceipt={onToggleReceipt}
+            />
+          )
+        }
+      </Receipt>
     </div>
   );
 }

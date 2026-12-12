@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { memo, useCallback, useEffect, useId, useRef, useState } from 'react';
 import {
   chiStart,
   declaredSetTiles,
@@ -64,6 +64,101 @@ const SET_SIZE: Partial<Record<Mode, string>> = {
   concealedGang: '×4',
 };
 
+/** What the picker adds. It re-renders only when the choice changes, not with every tile added. */
+const ModeTabs = memo(function ModeTabs({ mode, onChange }: { mode: Mode; onChange: (mode: Mode) => void }) {
+  return (
+    <Tabs className="mt-2 w-full" value={mode} onValueChange={(value) => onChange(value as Mode)}>
+      {/* Edge to edge, in line with the rows of tiles under it */}
+      <TabsList aria-label="What to add" className="w-full justify-between">
+        {MODES.map(({ value, tab, short, chinese }) => (
+          <TabsTrigger
+            key={value}
+            value={value}
+            className="flex flex-auto items-center justify-center gap-1 px-2.5 py-1.5 text-small max-phone:px-1.5 max-phone:text-caption"
+          >
+            {/* The Chinese first, as each suit row has it. For the eye only, and dropped where there is no room */}
+            <span className="chinese-aligned font-chinese text-foreground max-[380px]:hidden" lang="zh" aria-hidden="true">
+              {chinese}
+            </span>
+            {short ? (
+              <>
+                <span className="max-tablet:sr-only">{tab}</span>
+                <span className="hidden max-tablet:inline" aria-hidden="true">
+                  {short}
+                </span>
+              </>
+            ) : (
+              tab
+            )}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
+  );
+});
+
+interface PickerTileProps {
+  id: TileId;
+  mode: Mode;
+  label: string;
+  enabled: boolean;
+  /** A Chi on the previewed tile would add this one */
+  lifted: boolean;
+  /** Three of it score tai, so it is marked */
+  keeper: boolean;
+  reminderId: string;
+  /** How many a tap adds, while this tile is previewed */
+  badge?: string;
+  onPick: (id: TileId, mode: Mode, source: HTMLElement) => void;
+  onPreview: (id: TileId | null) => void;
+}
+
+/**
+ * One tile in the picker. It takes only plain values, so a tap that changes one tile's count re-renders that tile and
+ * not the other 46: rebuilding them all took longer than a frame, and the tile flying into the rack stuttered.
+ */
+const PickerTile = memo(function PickerTile({
+  id,
+  mode,
+  label,
+  enabled,
+  lifted,
+  keeper,
+  reminderId,
+  badge,
+  onPick,
+  onPreview,
+}: PickerTileProps) {
+  return (
+    <TileButton
+      data-lifted={lifted || undefined}
+      className="data-[lifted=true]:-translate-y-[3px] data-[lifted=true]:[filter:drop-shadow(var(--drop-shadow-tile-hover))]"
+      aria-label={label}
+      aria-describedby={keeper ? reminderId : undefined}
+      disabled={!enabled}
+      onClick={(event) => onPick(id, mode, event.currentTarget)}
+      onMouseEnter={() => onPreview(id)}
+      onMouseLeave={() => onPreview(null)}
+      onFocus={() => onPreview(id)}
+      onBlur={() => onPreview(null)}
+    >
+      <Tile id={id} />
+      {keeper && (
+        // The same gold dot as on the flowers that score for you
+        <span className="absolute top-0.5 left-0.5 size-2 rounded-full bg-gold shadow-[0_0_0_1.5px_var(--paper)]" aria-hidden="true" />
+      )}
+      {badge && (
+        <span
+          className="absolute -top-1.75 -right-1.75 h-[20px] min-w-[20px] rounded-full bg-gold px-1 text-center text-caption leading-[20px] font-extrabold text-gold-foreground shadow-[0_0_0_2px_var(--paper)]"
+          aria-hidden="true"
+        >
+          {badge}
+        </span>
+      )}
+    </TileButton>
+  );
+});
+
 /**
  * Add tiles: one labelled row per suit. In Tile mode a tap adds a tile (a tile greys out once all four are
  * used; a screen reader also hears how many are left); in a set mode it declares a set. Previews replace instructions: a Chi lifts the three tiles it adds,
@@ -74,6 +169,16 @@ export function TilePicker({ rack, sets, seatWind, roundWind, menQing, sevenPair
   const keepers = new Set<TileId>([`wind-${seatWind}`, `wind-${roundWind}`, 'dragon-red', 'dragon-green', 'dragon-white']);
   const [mode, setMode] = useState<Mode>('tile');
   const [previewed, setPreviewed] = useState<TileId | null>(null);
+  // A tap is handed to the latest handlers, so the buttons can keep the same `onPick` and skip re-rendering with the rest
+  const handlers = useRef({ onAdd, onDeclare });
+  useEffect(() => {
+    handlers.current = { onAdd, onDeclare };
+  });
+  const pick = useCallback((id: TileId, mode: Mode, source: HTMLElement) => {
+    if (mode === 'tile') return handlers.current.onAdd(id, source);
+    const tile = mode === 'chi' ? chiStart(id) : id;
+    if (tile) handlers.current.onDeclare(mode === 'chi' ? { kind: 'chi', tile } : { kind: mode, tile }, source);
+  }, []);
   const { heading } = MODES.find((m) => m.value === mode) ?? MODES[0]!;
 
   const advice = handAdvice(rack.tiles, sets, sevenPairs);
@@ -91,35 +196,7 @@ export function TilePicker({ rack, sets, seatWind, roundWind, menQing, sevenPair
       title={heading}
       className="@container"
       // The tabs have a row to themselves. Sharing the heading's, a longer heading pushed them down and the page jumped
-      aside={
-        <Tabs className="mt-2 w-full" value={mode} onValueChange={(value) => setMode(value as Mode)}>
-          {/* Edge to edge, in line with the rows of tiles under it */}
-          <TabsList aria-label="What to add" className="w-full justify-between">
-            {MODES.map(({ value, tab, short, chinese }) => (
-              <TabsTrigger
-                key={value}
-                value={value}
-                className="flex flex-auto items-center justify-center gap-1 px-2.5 py-1.5 text-small max-phone:px-1.5 max-phone:text-caption"
-              >
-                {/* The Chinese first, as each suit row has it. For the eye only, and dropped where there is no room */}
-                <span className="chinese-aligned font-chinese text-foreground max-[380px]:hidden" lang="zh" aria-hidden="true">
-                  {chinese}
-                </span>
-                {short ? (
-                  <>
-                    <span className="max-tablet:sr-only">{tab}</span>
-                    <span className="hidden max-tablet:inline" aria-hidden="true">
-                      {short}
-                    </span>
-                  </>
-                ) : (
-                  tab
-                )}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-      }
+      aside={<ModeTabs mode={mode} onChange={setMode} />}
     >
       {ROWS.map(({ suit, name, chinese }) => (
         <div
@@ -155,36 +232,19 @@ export function TilePicker({ rack, sets, seatWind, roundWind, menQing, sevenPair
                   ? `${t.name}, makes no Chi`
                   : `Add ${t.name}${used > 0 ? `, ${left} left` : ''}`;
               return (
-                <TileButton
+                <PickerTile
                   key={t.id}
-                  data-lifted={lifted.has(t.id) || undefined}
-                  className="data-[lifted=true]:-translate-y-[3px] data-[lifted=true]:[filter:drop-shadow(var(--drop-shadow-tile-hover))]"
-                  aria-label={label}
-                  aria-describedby={keepers.has(t.id) ? reminderId : undefined}
-                  disabled={!enabled}
-                  onClick={(event) => (set ? onDeclare(set, event.currentTarget) : onAdd(t.id, event.currentTarget))}
-                  onMouseEnter={() => setPreviewed(t.id)}
-                  onMouseLeave={() => setPreviewed(null)}
-                  onFocus={() => setPreviewed(t.id)}
-                  onBlur={() => setPreviewed(null)}
-                >
-                  <Tile id={t.id} />
-                  {keepers.has(t.id) && (
-                    // The same gold dot as on the flowers that score for you
-                    <span
-                      className="absolute top-0.5 left-0.5 size-2 rounded-full bg-gold shadow-[0_0_0_1.5px_var(--paper)]"
-                      aria-hidden="true"
-                    />
-                  )}
-                  {enabled && previewed === t.id && SET_SIZE[mode] && (
-                    <span
-                      className="absolute -top-1.75 -right-1.75 h-[20px] min-w-[20px] rounded-full bg-gold px-1 text-center text-caption leading-[20px] font-extrabold text-gold-foreground shadow-[0_0_0_2px_var(--paper)]"
-                      aria-hidden="true"
-                    >
-                      {SET_SIZE[mode]}
-                    </span>
-                  )}
-                </TileButton>
+                  id={t.id}
+                  mode={mode}
+                  label={label}
+                  enabled={enabled}
+                  lifted={lifted.has(t.id)}
+                  keeper={keepers.has(t.id)}
+                  reminderId={reminderId}
+                  badge={enabled && previewed === t.id ? SET_SIZE[mode] : undefined}
+                  onPick={pick}
+                  onPreview={setPreviewed}
+                />
               );
             })}
           </div>

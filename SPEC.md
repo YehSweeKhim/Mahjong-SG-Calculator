@@ -95,7 +95,7 @@ Six stakes presets plus Custom, a tai-limit dropdown, the house-rule switches, a
 
 ### App shell (`App.tsx`, `components/layout/`)
 
-- **Navigation** (`AppHeader.tsx`): the top bar with `Calculate | Guide` (at the bottom on a phone) and the stakes button, which opens Table settings. There is no router; `App` holds the current tab.
+- **Navigation** (`AppHeader.tsx`): the top bar with `Calculate | Guide` and the stakes button, which opens Table settings. On a phone the two tabs are a solid bar floating at the bottom of the screen, each with an icon, and the current tab is in the red-packet look. There is no router; `App` holds the current tab.
 - **Table pill** (`TablePill.tsx`): the capsule in the top bar with the seat and round coins, the win method, and the amount once the payout card scrolls away. Tapping a part scrolls to its control and rings it (`goToControl.ts`).
 - **Saved settings** (`hooks/useDeviceSettings.ts`, `lib/deviceSettings.ts`): stakes, tai limit, house rules and round wind live in `localStorage` (`mj_sg_settings_v1`). The round wind counts as one game: after 6 hours away, the app starts fresh (East round, East seat, empty hand).
 - **Crash and loading screens**: `ErrorBoundary.tsx` shows `CrashScreen.tsx`, a flipped table of tumbling tiles. The loading screen is in `index.html`, styled by `styles/flipped-table.css`.
@@ -287,6 +287,7 @@ Six guard tests in `src/styles/` (`colours`, `typography`, `spacing`, `compass`,
 
 - **Publishing:** a push to `main` runs `deploy.yml`, which builds with the Pages base path and publishes `dist/`. `checks.yml` runs on every push and pull request: format, lint, build, coverage, and `npm audit` (high or worse). Dependabot proposes updates weekly.
 - **Security policy:** GitHub Pages can't send headers, so a plugin in `vite.config.ts` adds a content security policy to the page: own files only, inline styles allowed, no inline scripts. Adding an outside resource means editing it.
+- **React Compiler:** the build memoizes components automatically (`babel-plugin-react-compiler`, set up in `vite.config.ts`), so a tap re-renders only what changed. It is off under Vitest, because coverage would count the branches it adds and fail the floors. Two rules follow: a component must not rely on being redrawn to notice something outside its own props (`SlidingThumb` takes `choice` for this), and state only one component uses stays in that component (`Receipt` in `CalculatorPage.tsx` holds whether the receipt is open), not in `useCalculator`. A change to either is checked in the browser at 4× CPU slowdown with the frame timings, not only by the tests.
 - **Offline:** the service worker updates itself on the next visit and precaches the bundle, latin fonts and art.
 - **Assets:** images the code imports go in `src/assets` (hashed names, so nothing goes stale). `public/` is only for files that must keep their name: `favicon.svg` and `icons/`.
 - **Formatting:** Prettier, with its Tailwind plugin, which needs `tailwindPreserveWhitespace` or it joins class names.

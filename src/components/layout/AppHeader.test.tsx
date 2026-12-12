@@ -18,6 +18,18 @@ describe('AppHeader', () => {
     expect(onShow).toHaveBeenCalledWith('guide');
   });
 
+  it('gives each tab an icon beside its name, hidden from screen readers so the name stays just “Calculate” or “Guide”', () => {
+    header('calculate');
+
+    for (const name of ['Calculate', 'Guide']) {
+      const tab = screen.getByRole('button', { name });
+      const icon = tab.querySelector('svg');
+      expect(icon, `${name} has an icon`).not.toBeNull();
+      expect(icon).toHaveAttribute('aria-hidden', 'true');
+      expect(tab).toHaveTextContent(new RegExp(`^${name}$`));
+    }
+  });
+
   it('shows the table pill only on the Calculate page', () => {
     const { unmount } = header('calculate');
     expect(screen.getByText('the pill')).toBeInTheDocument();

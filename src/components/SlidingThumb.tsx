@@ -20,11 +20,13 @@ function place(thumb: HTMLElement | null, selector: string) {
  * The raised pill that slides to the chosen option of a segmented control that isn't Tabs (which has its own
  * indicator). Put it inside the control, with `selector` finding the chosen option among its siblings. Until it
  * can measure (and where there is no layout), the chosen option keeps its own raised style.
+ *
+ * `choice` is whatever is chosen right now. The thumb moves when it changes: it can't tell from its own props, which
+ * stay the same, and the React Compiler skips redrawing a component whose props haven't changed.
  */
-export function SlidingThumb({ selector, className = '' }: { selector: string; className?: string }) {
+export function SlidingThumb({ selector, choice, className = '' }: { selector: string; choice: string | undefined; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  // After every redraw, since the chosen option may have changed
-  useLayoutEffect(() => place(ref.current, selector));
+  useLayoutEffect(() => place(ref.current, selector), [selector, choice]);
   // And when the control changes size, watched by one observer for as long as it is on screen
   useLayoutEffect(() => {
     const track = ref.current?.parentElement;

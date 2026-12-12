@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { BrandTile, GearIcon } from '@/components/icons';
+import { BookIcon, BrandTile, CalculatorIcon, GearIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { SlidingThumb } from '@/components/SlidingThumb';
 import { RED_PACKET } from '@/lib/surfaces';
@@ -10,13 +10,16 @@ const PILL =
 const PILL_OFF = 'hover:border-foreground border-input bg-card text-foreground [&>svg]:text-muted-foreground';
 const PILL_ON = `border-transparent hover:border-transparent hover:brightness-110 ${RED_PACKET} [&>svg]:text-gold-soft`;
 
-/** On a phone the main nav floats at the bottom of the screen, within thumb's reach. */
+/**
+ * On a phone the main nav floats at the bottom of the screen, within thumb's reach, as wide as its two tabs. It is solid and
+ * bordered, with an icon on each tab, so it reads as the app's tabs: a pale pill blended into the page and was easy to miss.
+ */
 const FLOATING_ON_PHONE =
-  'max-tablet:fixed max-tablet:bottom-4 max-tablet:left-1/2 max-tablet:z-60 max-tablet:-translate-x-1/2 max-tablet:bg-[color-mix(in_srgb,var(--paper)_88%,transparent)] max-tablet:shadow-float max-tablet:backdrop-blur-[14px]';
+  'max-tablet:fixed max-tablet:bottom-4 max-tablet:left-1/2 max-tablet:z-60 max-tablet:-translate-x-1/2 max-tablet:border max-tablet:border-input max-tablet:bg-card max-tablet:p-1.5 max-tablet:shadow-float';
 
 const NAV_TABS = [
-  { value: 'calculate', label: 'Calculate' },
-  { value: 'guide', label: 'Guide' },
+  { value: 'calculate', label: 'Calculate', Icon: CalculatorIcon },
+  { value: 'guide', label: 'Guide', Icon: BookIcon },
 ] as const;
 
 export type Tab = 'calculate' | 'guide' | 'settings';
@@ -58,16 +61,25 @@ export function AppHeader({ tab, stakes, scrolled, onShow, pill }: Props) {
           </span>
         </button>
         <nav aria-label="Main" className={`relative inline-flex gap-0.5 rounded-full bg-foreground/6 p-1 ${FLOATING_ON_PHONE}`}>
-          <SlidingThumb selector='[aria-current="page"]' />
-          {NAV_TABS.map(({ value, label }) => (
+          {/* On a phone the chosen tab is the red packet, as the stakes button is while Table settings is open */}
+          <SlidingThumb
+            selector='[aria-current="page"]'
+            choice={tab}
+            className="max-tablet:bg-lacquer max-tablet:bg-[linear-gradient(180deg,color-mix(in_srgb,var(--sheen)_20%,transparent),transparent_65%)] max-tablet:shadow-gold-ring"
+          />
+          {NAV_TABS.map(({ value, label, Icon }) => (
             <Button
               key={value}
               variant="segment"
               size="pill"
-              className="max-tablet:px-5.5 max-tablet:py-2.5 max-tablet:text-label"
+              className="max-tablet:gap-2 max-tablet:px-4 max-tablet:py-2.5 max-tablet:text-label max-tablet:text-foreground max-tablet:aria-[current=page]:text-gold-soft"
               aria-current={tab === value ? 'page' : undefined}
               onClick={() => onShow(value)}
             >
+              {/* Icons help on a phone, where the tabs sit away from the title; the bar on a wide screen stays words only */}
+              <span className="hidden max-tablet:inline-flex [&>svg]:size-5" aria-hidden="true">
+                <Icon />
+              </span>
               {label}
             </Button>
           ))}
