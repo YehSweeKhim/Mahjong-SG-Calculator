@@ -18,7 +18,15 @@ export function BrandTile() {
       <rect x="2" y="4.5" width="44" height="55" rx="10" fill="url(#brand-back)" />
       <rect x="2" y="1.5" width="44" height="52" rx="10" fill="url(#brand-face)" />
       <rect x="6" y="5.5" width="36" height="44" rx="7" fill="none" stroke="#D9B45A" strokeWidth="1.3" />
-      <text x="24" y="39" textAnchor="middle" fontSize="29" fontWeight="900" fill="#12734F" style={{ fontFamily: 'var(--f-zh)' }}>
+      <text
+        x="24"
+        y="39"
+        textAnchor="middle"
+        fontSize="29"
+        fontWeight="900"
+        fill="#12734F"
+        style={{ fontFamily: 'var(--font-family-chinese)' }}
+      >
         發
       </text>
     </svg>

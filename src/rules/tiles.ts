@@ -6,11 +6,11 @@ export type Wind = 'east' | 'south' | 'west' | 'north';
 export const WINDS: readonly Wind[] = ['east', 'south', 'west', 'north'];
 
 /** What each wind is called, in English and as it is written on its tile. */
-export const WIND_LABELS: Record<Wind, { name: string; zh: string }> = {
-  east: { name: 'East', zh: '東' },
-  south: { name: 'South', zh: '南' },
-  west: { name: 'West', zh: '西' },
-  north: { name: 'North', zh: '北' },
+export const WIND_LABELS: Record<Wind, { name: string; chinese: string }> = {
+  east: { name: 'East', chinese: '東' },
+  south: { name: 'South', chinese: '南' },
+  west: { name: 'West', chinese: '西' },
+  north: { name: 'North', chinese: '北' },
 };
 
 export type Suit = 'char' | 'circle' | 'bamboo' | 'honour';
@@ -47,8 +47,8 @@ const HONOURS: { id: HonourId; name: string }[] = [
 /** The 34 standard tiles in rack order: characters, circles, bamboos, then winds and dragons. */
 export const STANDARD_TILES: readonly TileInfo[] = [
   ...(['char', 'circle', 'bamboo'] as const).flatMap((suit) =>
-    RANKS.map((rank) => ({
-      id: `${suit}-${rank}` as TileId,
+    RANKS.map((rank): TileInfo => ({
+      id: `${suit}-${rank}`,
       suit,
       rank,
       name: rank === 1 && suit === 'bamboo' ? '1 Bamboo (bird)' : `${rank} ${SUIT_NAMES[suit]}`,
@@ -58,6 +58,24 @@ export const STANDARD_TILES: readonly TileInfo[] = [
 ];
 
 export const TILE_ORDER = new Map(STANDARD_TILES.map((t, i) => [t.id, i]));
+
+const TILE_IDS: ReadonlySet<string> = new Set(STANDARD_TILES.map((t) => t.id));
+
+/** Whether a string is one of the 34 tiles */
+export const isTileId = (id: string): id is TileId => TILE_IDS.has(id);
+
+/**
+ * The tile with this suit and rank. A rank worked out in code (the next one up, the end of a run) can be off the end of
+ * the suit, and a string built from it is no tile: this says so, where a cast would pass it on.
+ */
+export function suitedTile(suit: Suit, rank: number): TileId {
+  const id = `${suit}-${rank}`;
+  if (!isTileId(id)) throw new Error(`No such tile: ${id}`);
+  return id;
+}
+
+/** The tile for a wind */
+export const windTile = (wind: Wind): TileId => `wind-${wind}`;
 const INFO = new Map(STANDARD_TILES.map((t) => [t.id, t]));
 
 export function tileInfo(id: TileId): TileInfo {
@@ -88,9 +106,9 @@ export function tilesFromCode(code: string): TileId[][] {
     .split(/\s+/)
     .filter((group) => group !== '')
     .map((group) => {
-      const letter = group.at(-1) as string;
+      const letter = group.slice(-1);
       if (letter === 'm' || letter === 'p' || letter === 's')
-        return [...group.slice(0, -1)].map((digit) => `${SUITS_BY_LETTER[letter]}-${digit}` as TileId);
+        return [...group.slice(0, -1)].map((digit) => suitedTile(SUITS_BY_LETTER[letter], Number(digit)));
       return [...group].map((h) => {
         const id = HONOURS_BY_LETTER[h];
         if (!id) throw new Error(`Bad tile code ${group}`);

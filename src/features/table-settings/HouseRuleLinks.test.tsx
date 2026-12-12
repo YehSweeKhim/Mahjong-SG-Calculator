@@ -14,7 +14,7 @@ describe('House rules link to the Guide where it has more to show', () => {
     await openTableSettings(user);
 
     expect(links().map((link) => link.getAttribute('aria-label'))).toEqual([
-      'See Seven pairs in the Guide',
+      'See Seven Pairs in the Guide',
       'See Men Qing in the Guide',
       'See Ping Hu in the Guide',
     ]);

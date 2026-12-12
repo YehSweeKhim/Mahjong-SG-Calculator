@@ -18,9 +18,11 @@
   --lacquer: #8f231b; /* red packet */
   --cream: #fff4e6; /* writing on the red packet, and on jade */
   --gold-ink: #3d2a05; /* writing on gold */
+  --white: #ffffff;
+  --jade-lift: #2a8068; /* the lit middle of the felt, and of a jade tile back */
+  --sheen: #ffbe78; /* the warm light across the red packet */
   /* The Guide's gold notes: House rule, Important and the tips */
   --note: #fdf3d8;
-  --note-deep: #fbf0d3;
   --note-ink: #5c430a;
   --note-label: #7a5a12;
   --note-bar: #c98a12;
@@ -35,12 +37,56 @@
 
   /* The one font for Chinese, everywhere. The Latin fonts have no Chinese characters, so it sits right after
      them in their stacks: Chinese inside ordinary text comes out in it too */
-  --f-zh: 'Han', 'Noto Serif TC', 'Songti SC', 'Noto Serif CJK SC', serif;
-  --f-display: 'Bricolage Grotesque', 'Figtree', 'Han', 'Noto Serif TC', 'Songti SC', 'Noto Serif CJK SC', system-ui, sans-serif;
-  --f-ui: 'Figtree', 'Han', 'Noto Serif TC', 'Songti SC', 'Noto Serif CJK SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-family-chinese: 'Han', 'Noto Serif TC', 'Songti SC', 'Noto Serif CJK SC', serif;
+  --font-family-display: 'Bricolage Grotesque', 'Figtree', 'Han', 'Noto Serif TC', 'Songti SC', 'Noto Serif CJK SC', system-ui, sans-serif;
+  --font-family-ui:
+    'Figtree', 'Han', 'Noto Serif TC', 'Songti SC', 'Noto Serif CJK SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  --r-lg: 24px;
-  --r-md: 16px;
-  --shadow-panel: 0 1px 0 rgba(34, 29, 26, 0.04), 0 10px 30px -18px rgba(34, 29, 26, 0.28);
+  /* The type scale: raw sizes, smallest first. theme.css makes them classes (text-body) and pairs each with a line height;
+     anything outside it is refused by typography.test.ts. Plain CSS uses them directly: font-size: var(--font-size-small) */
+  --font-size-caption: 12px; /* badges, chips, table headings, a caption under a tile, fine print on a button */
+  --font-size-small: 13px; /* a hint, a note, small print under a title */
+  --font-size-body: 14px; /* the text of every card, row and table: what is being said */
+  --font-size-label: 15px; /* the name of a setting, a tab, a row: what is being asked */
+  --font-size-lead: 16px; /* the lead-in under a page title, an amount, a sub-panel's title, an input (16px stops iOS zooming) */
+  --font-size-title: 17px; /* an item's title, in Ways to win and in How to play */
+  --font-size-heading: 19px; /* a panel's title */
+
+  /* Corners, largest first: a panel, a card, a note or tip with room in it, a button or badge */
+  /* Shadows, built from the colours above, so none is a stray rgba. theme.css names them as classes (shadow-raised); plain
+     CSS and drop-shadow filters use them directly (var(--box-shadow-raised), var(--drop-shadow-tile)). The alpha is the strength. */
+  --box-shadow-raised:
+    0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent), 0 6px 14px -6px color-mix(in srgb, var(--ink) 28%, transparent); /* a chosen tab or button */
+  --box-shadow-lift: 0 1px 2px color-mix(in srgb, var(--ink) 12%, transparent); /* a button resting on a panel */
+  --box-shadow-float:
+    0 10px 30px -10px color-mix(in srgb, var(--ink) 35%, transparent), inset 0 0 0 1px var(--line); /* the bar floating over a phone screen */
+  --box-shadow-header: 0 8px 18px -14px color-mix(in srgb, var(--ink) 50%, transparent); /* the top bar, once the page scrolls under it */
+  --box-shadow-focus: 0 0 0 3px color-mix(in srgb, var(--gold) 35%, transparent); /* a field being typed in */
+  --box-shadow-tray:
+    inset 0 1px 3px color-mix(in srgb, var(--ink) 22%, transparent), 0 0 0 1.5px color-mix(in srgb, var(--ink) 28%, transparent); /* a set's tray on the rack */
+  --box-shadow-rack: inset 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent), inset 0 -6px 0 var(--rack-edge); /* the wooden rack */
+  --box-shadow-seal:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--cream) 55%, transparent), 0 0 0 1.5px var(--paper-2),
+    0 2px 4px color-mix(in srgb, var(--coral-ink) 40%, transparent); /* the 胡 seal */
+  --box-shadow-stamp: inset 0 0 0 1.5px color-mix(in srgb, var(--cream) 55%, transparent); /* a cream ring inside a red stamp */
+  --box-shadow-go:
+    0 1.5px 0 var(--jade), 0 3px 5px -3px color-mix(in srgb, var(--ink) 25%, transparent); /* the small tile-shaped Go buttons */
+  --box-shadow-primary-ring: inset 0 0 0 1.5px color-mix(in srgb, var(--coral) 35%, transparent); /* a red note's outline */
+  --box-shadow-gold-ring: inset 0 0 0 1.5px color-mix(in srgb, var(--gold-soft) 55%, transparent); /* the outline of a gold-on-red button */
+  --box-shadow-toggle-ring: inset 0 0 0 1px color-mix(in srgb, var(--gold-soft) 35%, transparent); /* the outline of a toggle on the red card */
+  --box-shadow-knob: 0 1px 3px color-mix(in srgb, black 20%, transparent); /* a switch's knob */
+  --box-shadow-felt: inset 0 0 0 4px color-mix(in srgb, black 18%, transparent), var(--shadow-panel); /* the felt in the table picture */
+  --drop-shadow-tile: 0 2px 2px color-mix(in srgb, var(--ink) 14%, transparent); /* drop shadows: a tile on the table, */
+  --drop-shadow-tile-hover: 0 6px 6px color-mix(in srgb, var(--ink) 20%, transparent); /* lifted by a finger, */
+  --drop-shadow-glow: 0 6px 8px color-mix(in srgb, var(--gold) 55%, transparent); /* the glow of a winning tile, */
+  --drop-shadow-logo: 0 4px 4px color-mix(in srgb, var(--ink) 22%, transparent); /* the logo, */
+  --drop-shadow-wall: 0 2px 1px color-mix(in srgb, black 30%, transparent); /* and a wall of tiles in the table picture */
+
+  --border-radius-lg: 24px;
+  --border-radius-lg-compact: 20px; /* a panel's corner on a phone */
+  --border-radius-md: 16px;
+  --border-radius-sm: 12px;
+  --border-radius-xs: 8px;
+  --shadow-panel: 0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent), 0 10px 30px -18px color-mix(in srgb, var(--ink) 28%, transparent);
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
 }

@@ -67,6 +67,8 @@ export function CalculatorPage({ calc, settings, onRoundWindChange, onOpenRule, 
   const robbedGang = mode === 'buildHand' && handResult && calc.winMethod === 'discard' && (
     <RobbedGang checked={hand.robbedGang} onChange={(on) => calc.dispatchHand({ type: 'setRobbedGang', on })} />
   );
+  // On a phone what is under the card, the receipt or what you could win, opens and shuts
+  const toggleReceipt = () => foldSection(calc.toggleReceipt, targetSelector(MOTION.receipt), !calc.receiptOpen);
   // Read out by a screen reader when it changes. It stays on the page while the two payout cards swap
   const payout = built ? built.payout : mode === 'quickTai' ? calc.quickPayout : undefined;
   // The same total the card shows, with the instant payouts in it if they are being added
@@ -77,9 +79,9 @@ export function CalculatorPage({ calc, settings, onRoundWindChange, onOpenRule, 
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>
-      <div className="work-col" {...target(MOTION.workColumn)}>
+      <div className="work-column" {...target(MOTION.workColumn)}>
         <Tabs
-          className="mode-seg"
+          className="mode-switch"
           {...target(MOTION.modeSwitch)}
           value={mode}
           // The two modes differ in height, the payout card especially: ease between them
@@ -195,6 +197,9 @@ export function CalculatorPage({ calc, settings, onRoundWindChange, onOpenRule, 
       </div>
       {mode === 'buildHand' && !built ? (
         <PendingPayoutCard
+          settings={settings}
+          receiptOpen={calc.receiptOpen}
+          onToggleReceipt={toggleReceipt}
           instant={handInstantPayouts({ declared: hand.sets, bonus: hand.bonus, seatWind: calc.seatWind }, settings).instantPayouts}
           tilesToGo={handCapacity(hand.sets) - hand.rack.tiles.length}
           empty={hand.rack.tiles.length === 0 && hand.sets.length === 0}
@@ -218,8 +223,7 @@ export function CalculatorPage({ calc, settings, onRoundWindChange, onOpenRule, 
           addInstantToTotal={calc.addInstantToTotal}
           onAddInstantToTotalChange={calc.setAddInstantToTotal}
           receiptOpen={calc.receiptOpen}
-          // On a phone the receipt opens and shuts under the card
-          onToggleReceipt={() => foldSection(calc.toggleReceipt, targetSelector(MOTION.receipt), !calc.receiptOpen)}
+          onToggleReceipt={toggleReceipt}
         />
       )}
     </div>

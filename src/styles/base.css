@@ -18,7 +18,7 @@
   html,
   body {
     margin: 0;
-    font-family: var(--f-ui);
+    font-family: var(--font-family-ui);
     color: var(--ink);
     background: var(--linen);
     -webkit-font-smoothing: antialiased;

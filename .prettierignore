@@ -6,7 +6,6 @@ package-lock.json
 # Not code, or laid out by hand
 *.md
 *.html
-.scratch
 .claude
 public
 src/assets

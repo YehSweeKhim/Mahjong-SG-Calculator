@@ -1,6 +1,6 @@
 import { MOTION, target } from '@/lib/motionTargets';
 import { WIND_LABELS, type Wind, type WinMethod } from '@/rules';
-import { winMethodUrl } from '@/lib/art';
+import { winMethodUrl } from '@/lib/imageUrls';
 import { goToControl } from './goToControl';
 
 interface PillPayout {
@@ -26,7 +26,7 @@ interface Props {
 }
 
 /** Every part is laid out alike: a round picture, with what it is under it on a phone or beside it on a wide screen */
-const LABELLED = 'flex-col justify-center gap-[3px] min-w-11 py-0 max-[380px]:min-w-9 desktop:flex-row desktop:gap-1.5';
+const LABELLED = 'flex-col justify-center gap-0.75 min-w-11 py-0 max-[380px]:min-w-9 desktop:flex-row desktop:gap-1.5';
 const CAPTION = 'whitespace-nowrap text-[9px] leading-none font-bold text-muted-foreground desktop:text-[10px]';
 /**
  * A part fills the pill's height, 3px in from its edge all round (as the pill's own padding is), so the wash under
@@ -35,8 +35,8 @@ const CAPTION = 'whitespace-nowrap text-[9px] leading-none font-bold text-muted-
 const PART =
   'inline-flex h-10 desktop:h-9 items-center rounded-full border-0 bg-transparent px-2 max-[420px]:px-1 max-[380px]:px-0 hover:bg-muted focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring';
 const COIN =
-  'inline-flex size-[22px] shrink-0 desktop:size-[26px] items-center justify-center rounded-full font-zh text-[13px] leading-none font-bold';
-const NAME = 'hidden text-[13px] leading-none font-bold desktop:block';
+  'inline-flex size-[22px] shrink-0 desktop:size-[26px] items-center justify-center rounded-full font-chinese text-small leading-none font-bold';
+const NAME = 'hidden text-small leading-none font-bold desktop:block';
 
 /**
  * The hand's constants in the top bar, so they stay in sight while you scroll through tiles: your seat and the
@@ -52,7 +52,7 @@ export function TablePill({ showWinds, seatWind, roundWind, winMethod, payout, p
   const { amount, tiles, capacity } = payout;
   return (
     <div
-      className="inline-flex h-[48px] items-center gap-0.5 rounded-full border border-input bg-card px-[3px] max-[380px]:gap-0 desktop:h-[44px]"
+      className="inline-flex h-[48px] items-center gap-0.5 rounded-full border border-input bg-card px-0.75 max-[380px]:gap-0 desktop:h-[44px]"
       role="group"
       aria-label="Table"
     >
@@ -66,7 +66,7 @@ export function TablePill({ showWinds, seatWind, roundWind, winMethod, payout, p
             onClick={goToCompass}
           >
             <span className={`seat-coin pill-pop ${COIN}`} data-seat={seatWind} key={seatWind} aria-hidden="true">
-              {WIND_LABELS[seatWind].zh}
+              {WIND_LABELS[seatWind].chinese}
             </span>
             <span className="flex flex-col items-start gap-0.5 pr-0.5">
               <span className={CAPTION}>
@@ -84,7 +84,7 @@ export function TablePill({ showWinds, seatWind, roundWind, winMethod, payout, p
             onClick={goToCompass}
           >
             <span className={`round-pill-coin pill-pop ${COIN}`} key={roundWind} aria-hidden="true">
-              {WIND_LABELS[roundWind].zh}
+              {WIND_LABELS[roundWind].chinese}
             </span>
             <span className="flex flex-col items-start gap-0.5 pr-0.5">
               <span className={CAPTION}>Round</span>
@@ -115,7 +115,7 @@ export function TablePill({ showWinds, seatWind, roundWind, winMethod, payout, p
       {payoutOffscreen && (
         <button
           type="button"
-          className="pill-slide inline-flex h-10 items-center rounded-full border-0 bg-lacquer px-3 font-display text-[14px] font-extrabold whitespace-nowrap text-white tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-[420px]:px-2 max-[420px]:text-[13px] desktop:h-9"
+          className="pill-slide inline-flex h-10 items-center rounded-full border-0 bg-lacquer px-3 font-display text-body font-extrabold whitespace-nowrap text-white tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-[420px]:px-2 max-[420px]:text-small desktop:h-9"
           {...target(MOTION.pillPayout)}
           aria-label={amount ? `You collect ${amount}. Go to the payout` : `${tiles} of ${capacity} tiles. Go to the payout`}
           title={amount ? 'You collect' : 'Tiles in your hand'}

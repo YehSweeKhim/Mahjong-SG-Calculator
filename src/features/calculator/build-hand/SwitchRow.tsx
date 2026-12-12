@@ -1,4 +1,4 @@
-import { SettingText } from '@/components/layout/SettingText';
+import { SettingText } from '@/features/calculator/SettingText';
 import { Switch } from '@/components/ui/switch';
 
 interface Props {

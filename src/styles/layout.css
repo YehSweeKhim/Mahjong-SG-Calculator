@@ -13,12 +13,12 @@
     padding-bottom: 72px;
   }
 }
-/* Build hand gets more under its last card, so it can be scrolled well up from the bottom edge to tap */
-.app-container.roomy {
+/* The calculator gets more under its last card (Build hand's tiles, Quick tai's steppers), so it can be scrolled well up from the bottom edge to tap */
+.app-container.extra-bottom-space {
   padding-bottom: 96px;
 }
 @media (max-width: 720px) {
-  .app-container.roomy {
+  .app-container.extra-bottom-space {
     padding-bottom: 160px;
   }
 }
@@ -30,19 +30,19 @@
   gap: 24px;
   align-items: start;
 }
-.work-col {
+.work-column {
   display: flex;
   flex-direction: column;
   gap: 16px;
   min-width: 0;
 }
-.mode-seg {
+.mode-switch {
   align-self: flex-start;
 }
 /* One tile size across the page. This is the width of a tile in Your hand on a wide screen (the panel, less the
    Compass and the rack's padding and gaps, in fourteen), for the other panels to use; it needs the panel to be
    an @container. Never under 24 px, so there is always something to hit */
-.hand-sized {
+.hand-tile-size {
   --tile: max(24px, calc((100cqw - 180px) / 14));
 }
 
@@ -53,13 +53,13 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
-  .work-col {
+  .work-column {
     display: contents;
   }
-  .mode-seg {
+  .mode-switch {
     order: -2;
   }
-  .payout-col {
+  .payout-column {
     order: -1;
   }
 }

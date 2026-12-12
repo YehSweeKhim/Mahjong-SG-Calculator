@@ -24,7 +24,7 @@
   height: 22px;
   z-index: -1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(34, 29, 26, 0.4), transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 40%, transparent), transparent);
   filter: blur(3px);
 }
 .dial {
@@ -49,25 +49,25 @@
 .dial[data-seat='east'],
 .seat-coin[data-seat='east'] {
   --gem: #178a55;
-  --gem-ink: #ffffff;
+  --gem-ink: var(--white);
   --rim: #0f6b41;
 }
 .dial[data-seat='south'],
 .seat-coin[data-seat='south'] {
   --gem: #d02e1e;
-  --gem-ink: #ffffff;
+  --gem-ink: var(--white);
   --rim: #9e1f14;
 }
 .dial[data-seat='west'],
 .seat-coin[data-seat='west'] {
-  --gem: #ffffff;
+  --gem: var(--white);
   --gem-ink: #3a3f47;
   --rim: #a9b0ba;
 }
 .dial[data-seat='north'],
 .seat-coin[data-seat='north'] {
   --gem: #16181d;
-  --gem-ink: #ffffff;
+  --gem-ink: var(--white);
   --rim: #23262e;
 }
 .dial > * {
@@ -90,17 +90,17 @@
 .dial::after {
   box-shadow:
     0 0 0 1.5px #b88a2e,
-    inset 0 2px 2px rgba(255, 255, 255, 0.35),
+    inset 0 2px 2px color-mix(in srgb, var(--white) 35%, transparent),
     inset 0 -3px 5px rgba(0, 0, 0, 0.35);
   transform: translateZ(1px);
 }
 .dial-rim {
   inset: 0;
   background:
-    repeating-conic-gradient(from -0.6deg, rgba(243, 216, 142, 0.85) 0 1.2deg, transparent 1.2deg 15deg),
+    repeating-conic-gradient(from -0.6deg, color-mix(in srgb, var(--gold-soft) 85%, transparent) 0 1.2deg, transparent 1.2deg 15deg),
     radial-gradient(
       circle at 40% 30%,
-      color-mix(in srgb, var(--rim) 80%, #fff) 0%,
+      color-mix(in srgb, var(--rim) 80%, var(--white)) 0%,
       var(--rim) 45%,
       color-mix(in srgb, var(--rim) 70%, #000) 100%
     );
@@ -137,7 +137,7 @@
     radial-gradient(circle at 38% 30%, #3a302a 0%, #1e1916 48%, #120e0c 100%);
   box-shadow:
     inset 0 3px 8px rgba(0, 0, 0, 0.7),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    inset 0 -1px 0 color-mix(in srgb, var(--white) 8%, transparent);
   transform: translateZ(6px);
 }
 .dial-face::before {
@@ -145,7 +145,11 @@
   position: absolute;
   inset: 2px;
   border-radius: 50%;
-  background: repeating-conic-gradient(from -0.4deg, rgba(243, 216, 142, 0.7) 0 0.8deg, transparent 0.8deg 5deg);
+  background: repeating-conic-gradient(
+    from -0.4deg,
+    color-mix(in srgb, var(--gold-soft) 70%, transparent) 0 0.8deg,
+    transparent 0.8deg 5deg
+  );
   -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
   mask: radial-gradient(circle closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
 }
@@ -154,12 +158,12 @@
   position: absolute;
   inset: 9px;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px rgba(243, 216, 142, 0.35);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold-soft) 35%, transparent);
   background: radial-gradient(
     circle closest-side,
     transparent calc(100% - 16px),
-    rgba(243, 216, 142, 0.28) calc(100% - 16px),
-    rgba(243, 216, 142, 0.28) calc(100% - 15px),
+    color-mix(in srgb, var(--gold-soft) 28%, transparent) calc(100% - 16px),
+    color-mix(in srgb, var(--gold-soft) 28%, transparent) calc(100% - 15px),
     transparent calc(100% - 15px)
   );
 }
@@ -168,8 +172,8 @@
   pointer-events: none;
   transform: translateZ(7px);
   background:
-    radial-gradient(ellipse 70% 45% at 50% 8%, rgba(255, 255, 255, 0.22), transparent 70%),
-    linear-gradient(160deg, rgba(255, 255, 255, 0.07), transparent 45%);
+    radial-gradient(ellipse 70% 45% at 50% 8%, color-mix(in srgb, var(--white) 22%, transparent), transparent 70%),
+    linear-gradient(160deg, color-mix(in srgb, var(--white) 7%, transparent), transparent 45%);
   translate: var(--shine-x, 0) var(--shine-y, 0);
 }
 .dial-needle {
@@ -199,9 +203,9 @@
   height: 28px;
   padding: 0;
   border: 0;
-  background: radial-gradient(circle at 40% 30%, #ffffff 0%, #f6eedf 55%, #dccaae 100%);
+  background: radial-gradient(circle at 40% 30%, var(--white) 0%, #f6eedf 55%, #dccaae 100%);
   color: var(--ink);
-  font-family: var(--f-zh);
+  font-family: var(--font-family-chinese);
   font-size: 14px;
   font-weight: 700;
   box-shadow:
@@ -215,43 +219,50 @@
     scale 0.35s cubic-bezier(0.34, 1.4, 0.64, 1),
     box-shadow 0.25s;
 }
-.seat-n {
+/* Seated as at the table, East nearest you and the turns going anticlockwise: South right, West across, North left.
+   Each is centred on its side with auto margins, not translate(-50%): `scale` is applied outside `transform`, so a
+   percentage translate is scaled too, and the chosen seat (1.28×) would land 4px past its mark. */
+.seat-west {
   top: 18px;
-  left: 50%;
-  transform: translateX(-50%) translateZ(14px);
+  inset-inline: 0;
+  margin-inline: auto;
+  transform: translateZ(14px);
 }
-.seat-s {
+.seat-east {
   bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%) translateZ(14px);
+  inset-inline: 0;
+  margin-inline: auto;
+  transform: translateZ(14px);
 }
-.seat-e {
+.seat-south {
   right: 18px;
-  top: 50%;
-  transform: translateY(-50%) translateZ(14px);
+  inset-block: 0;
+  margin-block: auto;
+  transform: translateZ(14px);
 }
-.seat-w {
+.seat-north {
   left: 18px;
-  top: 50%;
-  transform: translateY(-50%) translateZ(14px);
+  inset-block: 0;
+  margin-block: auto;
+  transform: translateZ(14px);
 }
 @media (hover: hover) {
   .seat-medallion:not(.active):hover {
     translate: 0 -2px;
-    background: radial-gradient(circle at 40% 30%, #ffffff, #fff8ec 55%, #e6d6bf);
+    background: radial-gradient(circle at 40% 30%, var(--white), #fff8ec 55%, #e6d6bf);
   }
 }
 /* The other three show their colour in the character (West's white is drawn as silver, to be read on ivory) */
-.seat-e {
+.seat-east {
   color: #0f7a48;
 }
-.seat-s {
+.seat-south {
   color: #c0271a;
 }
-.seat-w {
+.seat-west {
   color: #7c8591;
 }
-.seat-n {
+.seat-north {
   color: #111317;
 }
 /* The chosen seat: a gem in its seat colour with a brass ring */
@@ -261,7 +272,7 @@
   color: var(--gem-ink);
   background: radial-gradient(
     circle at 38% 28%,
-    color-mix(in srgb, var(--gem) 40%, #fff) 0%,
+    color-mix(in srgb, var(--gem) 40%, var(--white)) 0%,
     var(--gem) 50%,
     color-mix(in srgb, var(--gem) 70%, #000) 100%
   );
@@ -285,9 +296,9 @@
   z-index: 1;
   padding: 1px 6px 2px;
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--white);
   color: var(--ink);
-  font-family: var(--f-ui);
+  font-family: var(--font-family-ui);
   font-size: 12px;
   font-weight: 800;
   line-height: 1.05;
@@ -303,8 +314,8 @@
     scale: 0.5;
   }
 }
-/* North's tag goes above it: below, the round coin in the middle would cover it */
-.seat-n.active::after {
+/* West's tag goes above it: below, the round coin in the middle would cover it */
+.seat-west.active::after {
   bottom: auto;
   top: -9px;
 }
@@ -328,8 +339,8 @@
   padding: 0;
   border: 0;
   background: radial-gradient(circle at 38% 28%, #fff7da 0%, #efcb6e 32%, #c3902f 68%, #8a5f17 100%);
-  color: #3d2a05;
-  font-family: var(--f-zh);
+  color: var(--gold-ink);
+  font-family: var(--font-family-chinese);
   font-size: 14px;
   font-weight: 700;
   text-shadow: 0 1px 0 rgba(255, 240, 200, 0.6);
@@ -337,7 +348,7 @@
     0 3px 0 #6e4a10,
     0 6px 10px rgba(0, 0, 0, 0.55),
     inset 0 -2px 3px rgba(0, 0, 0, 0.3),
-    inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    inset 0 1px 1px color-mix(in srgb, var(--white) 80%, transparent);
   transform: translate(-50%, -50%) translateZ(18px);
   transition: translate 0.2s var(--ease);
 }
@@ -386,16 +397,16 @@
   .seat-medallion::before {
     inset: -7px;
   }
-  .seat-n {
+  .seat-west {
     top: 11px;
   }
-  .seat-s {
+  .seat-east {
     bottom: 11px;
   }
-  .seat-e {
+  .seat-south {
     right: 11px;
   }
-  .seat-w {
+  .seat-north {
     left: 11px;
   }
   .round-coin {

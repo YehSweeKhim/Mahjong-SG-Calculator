@@ -19,7 +19,7 @@ function TabsList({ className, children, ...props }: TabsPrimitive.List.Props) {
       {/* The raised pill, which slides to the chosen tab (Base UI measures it) */}
       <TabsPrimitive.Indicator
         data-slot="tabs-indicator"
-        className="absolute top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-full bg-card shadow-[0_1px_2px_rgba(34,29,26,0.08),0_6px_14px_-6px_rgba(34,29,26,0.28)] transition-[translate,width,height] duration-300 ease-(--ease)"
+        className="absolute top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-full bg-card shadow-raised transition-[translate,width,height] duration-300 ease-(--ease)"
       />
       {children}
     </TabsPrimitive.List>
@@ -32,7 +32,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
       data-slot="tabs-trigger"
       className={cn(
         // Above the sliding pill, which is what raises the chosen tab
-        'relative z-1 rounded-full border-0 bg-transparent px-4 py-2 text-[14px] font-bold whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground',
+        'relative z-1 rounded-full border-0 bg-transparent px-4 py-2 text-body font-bold whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground',
         'data-active:text-foreground',
         className,
       )}

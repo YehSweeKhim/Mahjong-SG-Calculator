@@ -1,10 +1,10 @@
-// The geometry of the Compass: North at the top, East right, South bottom, West left. Angles are degrees
-// clockwise from the top.
+// The geometry of the Compass, laid out as players sit at the table and not as a map: East at the bottom, South
+// right, West top, North left, so the turns go anticlockwise. Angles are degrees clockwise from the top.
 
 import type { Wind } from '@/rules';
 
-export const BEARING: Record<Wind, number> = { north: 0, east: 90, south: 180, west: 270 };
-const CLOCKWISE: readonly Wind[] = ['north', 'east', 'south', 'west'];
+export const BEARING: Record<Wind, number> = { west: 0, south: 90, east: 180, north: 270 };
+const CLOCKWISE: readonly Wind[] = ['west', 'south', 'east', 'north'];
 
 /** The angle of a point from the dial's centre (dx right, dy down). */
 export const angleFrom = (dx: number, dy: number) => ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360;

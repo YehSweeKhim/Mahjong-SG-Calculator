@@ -1,8 +1,8 @@
 import { maxInstantCount, type InstantCounts, type InstantKind } from '@/rules';
-import { BoltIcon } from '@/components/display/icons';
+import { BoltIcon } from '@/components/icons';
 import { Panel } from '@/components/layout/Panel';
-import { SettingText } from '@/components/layout/SettingText';
-import { Stepper } from '@/components/controls/Stepper';
+import { SettingText } from '@/features/calculator/SettingText';
+import { Stepper } from './Stepper';
 import { coinsToPayout } from '@/lib/motion';
 
 interface Props {
@@ -18,9 +18,11 @@ export const INSTANT_COPY: Record<InstantKind, { name: string; hint: string }> =
   concealedGang: { name: 'Concealed Gang (暗杠)', hint: 'You drew all four tiles yourself' },
   bonusPayout: {
     name: 'Animal or flower payout',
-    hint: 'You got cat and rat, rooster and centipede, both your flowers, or all four red (or blue) flowers',
+    hint: 'You got cat and rat, or rooster and centipede (all four animals is both), or both flowers with your seat’s number',
   },
   bonusPayoutAtStart: { name: 'Held at the start (An Yao 暗咬)', hint: 'You had them in your very first tiles, so they pay double' },
+  bonusSet: { name: 'Four flowers of one colour', hint: 'All four red flowers, or all four blue flowers' },
+  otherFlowerPair: { name: 'Another seat’s flower pair', hint: 'Both flowers with another player’s number: only that player pays you' },
 };
 
 /** Quick tai's bites: one stepper per kind, counted separately from the agreed tai. */

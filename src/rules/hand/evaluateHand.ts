@@ -9,11 +9,13 @@ import { readHand, type Reading } from './readings';
 import { pingHuVerdict, scoreReading, totalTai, type Note, type ScoringContext, type TaiLine } from './scoring';
 import {
   allFourWindsDeclared,
+  allThreeDragonsDeclared,
   FOUR_GREAT_BLESSINGS_LINE,
   isSevenPairs,
   isThirteenWonders,
   scoreSevenPairs,
   THIRTEEN_WONDERS_LINE,
+  THREE_GREAT_SCHOLARS_LINE,
 } from './specialHands';
 import { MIN_TAI } from '@/rules/tableSettings';
 
@@ -65,8 +67,8 @@ export type HandResult =
 const MIN_WINNING_TAI = 1;
 
 /** The hand's payout with the Bonus Tiles' Instant Payouts settled beside it. */
-function settle(hand: BuiltHand, tai: number, settings: TableSettings): HandPayout {
-  const base = calculateQuickPayout({ tai, winMethod: hand.winMethod }, settings);
+function settle(hand: BuiltHand, tai: number, settings: TableSettings, paidAs: WinMethod = hand.winMethod): HandPayout {
+  const base = calculateQuickPayout({ tai, winMethod: paidAs }, settings);
   return { ...base, ...handInstantPayouts(hand, settings) };
 }
 
@@ -93,14 +95,22 @@ export function handInstantPayouts(
 const SET_WORDS = ['no sets', 'one set', 'two sets', 'three sets', 'four sets'];
 
 /** Why the tiles aren't four sets and a pair; a hand with four of one tile probably has a gang tapped in as tiles. */
-function notAWinBySets(tiles: TileId[], declaredCount: number, sevenPairsOff: boolean): HandResult {
-  if (sevenPairsOff) {
+function notAWinBySets(tiles: TileId[], declaredCount: number, sevenPairs?: 'off' | 'discard'): HandResult {
+  if (sevenPairs === 'off') {
     const message = "You have seven pairs, but your table doesn't count them.";
     return {
       status: 'notAWin',
       reason: 'noSets',
       message,
-      notes: [{ text: 'Seven pairs is switched off at this table. Turn it on in Table settings to score it.', ruleId: 'seven-pairs' }],
+      notes: [{ text: 'Seven Pairs is switched off at this table. Turn it on in Table settings to score it.', ruleId: 'seven-pairs' }],
+    };
+  }
+  if (sevenPairs === 'discard') {
+    return {
+      status: 'notAWin',
+      reason: 'noSets',
+      message: 'You have seven pairs, but Seven Pairs needs every tile drawn yourself, so it can’t win on a discard.',
+      notes: [{ text: 'Drew every tile yourself, the winning one too? Pick Self-draw.', ruleId: 'seven-pairs' }],
     };
   }
   const fourOfOne = tiles.some((id) => tiles.filter((t) => t === id).length === 4);
@@ -128,13 +138,17 @@ export function evaluateHand(hand: BuiltHand, settings: TableSettings = DEFAULT_
       tai: settings.maxTai,
       uncappedTai: settings.maxTai,
       taiLines: [line],
-      payout: settle(hand, settings.maxTai, settings),
+      // All eight flowers "ends as a zi-mo win" (the singaporemahjong rules doc); the robbed eighth is paid as it was won
+      payout: settle(hand, settings.maxTai, settings, eight ? 'selfDraw' : hand.winMethod),
+      ...(eight && { notes: [{ text: 'Eight Flowers is paid as a self-draw: all three players pay you.', ruleId: 'eight-flowers' }] }),
     };
   }
   const declared = hand.declared ?? [];
   const needed = concealedTilesNeeded(declared);
   // The fourth wind wins with no other tiles; any other hand needs them all, and the one that won it
-  if (!allFourWindsDeclared(declared) && (hand.tiles.length < needed || !hand.winningTile)) return { status: 'incomplete' };
+  // A pong or gang of every dragon wins at once too: the rest of the hand needn't be finished
+  const allDragons = allThreeDragonsDeclared(declared);
+  if (!allFourWindsDeclared(declared) && !allDragons && (hand.tiles.length < needed || !hand.winningTile)) return { status: 'incomplete' };
   const context: ScoringContext = {
     winMethod: hand.winMethod,
     winningTile: hand.winningTile,
@@ -174,16 +188,29 @@ export function evaluateHand(hand: BuiltHand, settings: TableSettings = DEFAULT_
     const reading = { ...whole, sets: [...declared.map(declaredMeld), ...whole.sets] };
     return { reading, taiLines: withBonus(scoreReading(reading, context)) };
   });
-  let sevenPairsOff = false;
+  let sevenPairs: 'off' | 'discard' | undefined;
   // Both need all 14 tiles concealed, which they check themselves, so a declared set rules them out
   if (fits) {
     if (isSevenPairs(hand.tiles)) {
-      if (settings.houseRules.sevenPairs) candidates.push({ reading: null, taiLines: withBonus(scoreSevenPairs(hand.tiles, context)) });
-      else sevenPairsOff = true;
+      if (!settings.houseRules.sevenPairs) sevenPairs = 'off';
+      // Every tile has to be drawn yourself, the winning one too (TheSmartLocal: "you MUST draw every tile yourself")
+      else if (hand.winMethod !== 'selfDraw') sevenPairs = 'discard';
+      else candidates.push({ reading: null, taiLines: withBonus(scoreSevenPairs(hand.tiles, context)) });
     }
     if (isThirteenWonders(hand.tiles)) candidates.push({ reading: null, taiLines: [THIRTEEN_WONDERS_LINE] });
   }
-  if (candidates.length === 0) return notAWinBySets(hand.tiles, declared.length, sevenPairsOff);
+  if (candidates.length === 0) {
+    if (!allDragons) return notAWinBySets(hand.tiles, declared.length, sevenPairs);
+    const tai = Math.min(THREE_GREAT_SCHOLARS_LINE.tai, settings.maxTai);
+    return {
+      status: 'win',
+      reading: null,
+      tai,
+      uncappedTai: THREE_GREAT_SCHOLARS_LINE.tai,
+      taiLines: [THREE_GREAT_SCHOLARS_LINE],
+      payout: settle(hand, tai, settings),
+    };
+  }
   const best = candidates.reduce((a, b) => (totalTai(b.taiLines) > totalTai(a.taiLines) ? b : a));
   const uncappedTai = totalTai(best.taiLines);
   const notes = best.reading ? pingHuVerdict(best.reading, context).notes : [];
@@ -196,13 +223,23 @@ export function evaluateHand(hand: BuiltHand, settings: TableSettings = DEFAULT_
     };
   }
   const tai = Math.min(uncappedTai, settings.maxTai);
+  // Thirteen Wonders is scored as if the player drew the winning tile, even when it was thrown (singaporemahjong.com,
+  // singaporemahjongrules.com)
+  const wonders = best.taiLines[0]?.ruleId === 'thirteen-wonders';
+  const allNotes =
+    wonders && hand.winMethod === 'discard'
+      ? [
+          ...notes,
+          { text: 'Thirteen Wonders is paid as if you drew the winning tile yourself, even on a discard.', ruleId: 'thirteen-wonders' },
+        ]
+      : notes;
   return {
     status: 'win',
     reading: best.reading,
     tai,
     uncappedTai,
     taiLines: best.taiLines,
-    payout: settle(hand, tai, settings),
-    ...(notes.length > 0 && { notes }),
+    payout: settle(hand, tai, settings, wonders ? 'selfDraw' : hand.winMethod),
+    ...(allNotes.length > 0 && { notes: allNotes }),
   };
 }

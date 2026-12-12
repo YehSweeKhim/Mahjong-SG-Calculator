@@ -34,7 +34,7 @@ describe('Instant payouts show on the card before the hand is won', () => {
     await tap(user, /^Concealed Gang of Red dragon$/i);
 
     expect(within(instant()!).getAllByRole('listitem')).toHaveLength(2);
-    expect(instant()).toHaveAccessibleName('Instant payouts +$6.00');
+    expect(instant()).toHaveAccessibleName('Instant payouts +$9.00');
   });
 
   it('keeps them on a full hand that is not a win', async () => {

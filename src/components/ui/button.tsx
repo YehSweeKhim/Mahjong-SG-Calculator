@@ -18,16 +18,15 @@ const buttonVariants = cva(
         default: 'bg-primary text-primary-foreground enabled:hover:bg-primary/80',
         ghost: 'bg-transparent text-muted-foreground duration-[140ms] enabled:hover:bg-accent enabled:hover:text-foreground',
         destructive: 'bg-transparent text-muted-foreground duration-[140ms] enabled:hover:bg-primary/10 enabled:hover:text-destructive',
-        raised:
-          'bg-card text-foreground shadow-[0_1px_2px_rgba(34,29,26,0.12)] enabled:hover:bg-inverse enabled:hover:text-inverse-foreground disabled:shadow-none',
+        raised: 'bg-card text-foreground shadow-lift enabled:hover:bg-inverse enabled:hover:text-inverse-foreground disabled:shadow-none',
         segment:
-          'bg-transparent text-muted-foreground hover:text-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-[0_1px_2px_rgba(34,29,26,0.08),0_6px_14px_-6px_rgba(34,29,26,0.28)]',
+          'bg-transparent text-muted-foreground hover:text-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-raised',
       },
       size: {
-        default: 'h-9 rounded-lg px-3 text-[14px] font-medium',
+        default: 'h-9 rounded-lg px-3 text-body font-medium',
         icon: 'size-9 rounded-full',
         stepper: 'size-9 rounded-full text-[18px] leading-none font-bold',
-        pill: 'rounded-full px-4 py-2 text-[14px] font-bold',
+        pill: 'rounded-full px-4 py-2 text-body font-bold',
       },
     },
     defaultVariants: { variant: 'default', size: 'default' },

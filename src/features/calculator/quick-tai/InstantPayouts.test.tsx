@@ -17,7 +17,13 @@ describe('Instant payouts in Quick tai', () => {
     const user = userEvent.setup();
     await startQuickTai(user);
 
-    for (const name of ['Exposed Gang (明杠)', 'Concealed Gang (暗杠)', 'Animal or flower payout']) {
+    for (const name of [
+      'Exposed Gang (明杠)',
+      'Concealed Gang (暗杠)',
+      'Animal or flower payout',
+      'Four flowers of one colour',
+      'Another seat’s flower pair',
+    ]) {
       expect(within(instantPanel()).getByRole('spinbutton', { name })).toHaveAttribute('aria-valuenow', '0');
       expect(within(instantPanel()).getByRole('button', { name: `Fewer: ${name}` })).toBeDisabled();
     }
@@ -29,16 +35,16 @@ describe('Instant payouts in Quick tai', () => {
     const user = userEvent.setup();
     await startQuickTai(user, 3);
 
-    // 3 tai at 50¢ / $1 under Shooter pay: $8.00. Concealed gang: $1 from each of 3 = $3.00. Exposed gang: 50¢ × 3 = $1.50.
+    // 3 tai at 50¢ / $1 under Shooter pay: $8.00. Concealed gang: $2 from each of 3 = $6.00. Exposed gang: $1 × 3 = $3.00.
     await user.click(within(instantPanel()).getByRole('button', { name: 'More: Concealed Gang (暗杠)' }));
     await user.click(within(instantPanel()).getByRole('button', { name: 'More: Exposed Gang (明杠)' }));
     expect(within(instantPanel()).getByRole('button', { name: 'Fewer: Concealed Gang (暗杠)' })).toBeEnabled();
 
-    expect(payoutAmount()).toBe('$12.50');
+    expect(payoutAmount()).toBe('$17.00');
     const block = within(payoutRegion()).getByRole('group', { name: /Instant payouts/ });
-    expect(within(block).getByText('+$4.50')).toBeInTheDocument();
-    expect(within(block).getByRole('listitem', { name: 'Exposed Gang (明杠) × 1: +$1.50' })).toBeInTheDocument();
-    expect(within(block).getByRole('listitem', { name: 'Concealed Gang (暗杠) × 1: +$3.00' })).toBeInTheDocument();
+    expect(within(block).getByText('+$9.00')).toBeInTheDocument();
+    expect(within(block).getByRole('listitem', { name: 'Exposed Gang (明杠) × 1: +$3.00' })).toBeInTheDocument();
+    expect(within(block).getByRole('listitem', { name: 'Concealed Gang (暗杠) × 1: +$6.00' })).toBeInTheDocument();
 
     const addToTotal = within(block).getByRole('switch', { name: 'Add to total' });
     expect(addToTotal).toBeChecked();
@@ -56,7 +62,7 @@ describe('Instant payouts in Quick tai', () => {
     await user.click(within(instantPanel()).getByRole('button', { name: 'More: Exposed Gang (明杠)' }));
 
     const block = within(payoutRegion()).getByRole('group', { name: /Instant payouts/ });
-    expect(within(block).getByText('$1.50 from whoever threw the Gang tile')).toBeInTheDocument();
+    expect(within(block).getByText('$3.00 from whoever threw the Gang tile')).toBeInTheDocument();
   });
 
   it('bites are not capped: a hand at the 5-tai limit still collects every bite', async () => {
@@ -64,8 +70,8 @@ describe('Instant payouts in Quick tai', () => {
     await startQuickTai(user, 5);
     for (let i = 0; i < 4; i++) await user.click(within(instantPanel()).getByRole('button', { name: 'More: Concealed Gang (暗杠)' }));
 
-    // 5 tai: $32.00, plus 4 concealed gangs at $3.00
-    expect(payoutAmount()).toBe('$44.00');
+    // 5 tai: $32.00, plus 4 concealed gangs at $6.00
+    expect(payoutAmount()).toBe('$56.00');
   });
 
   it('the stepper value also moves with the arrow keys, never below 0', async () => {
@@ -129,15 +135,23 @@ describe('Instant payouts stop at what one hand can really have', () => {
     expect(more('Exposed Gang (明杠)')).toBeEnabled();
   });
 
-  it('5 animal and flower payouts in all: two animal pairs, your flower pair and two colour sets', async () => {
+  it('3 animal and flower pair payouts in all: two animal pairs and your own flower pair', async () => {
     const user = await openQuick();
 
-    for (let i = 0; i < 4; i++) await user.click(more('Animal or flower payout'));
+    for (let i = 0; i < 2; i++) await user.click(more('Animal or flower payout'));
     await user.click(more('Held at the start (An Yao 暗咬)'));
 
     expect(more('Animal or flower payout')).toBeDisabled();
     expect(more('Held at the start (An Yao 暗咬)')).toBeDisabled();
     expect(more('Concealed Gang (暗杠)')).toBeEnabled();
+  });
+
+  it('2 full sets in all: the red flowers and the blue flowers', async () => {
+    const user = await openQuick();
+
+    for (let i = 0; i < 2; i++) await user.click(more('Four flowers of one colour'));
+
+    expect(more('Four flowers of one colour')).toBeDisabled();
   });
 
   it('the arrow keys stop there too', async () => {
@@ -147,6 +161,33 @@ describe('Instant payouts stop at what one hand can really have', () => {
     await user.keyboard('{ArrowUp>7/}');
 
     expect(screen.getByRole('spinbutton', { name: 'Concealed Gang (暗杠)' })).toHaveAttribute('aria-valuenow', '4');
+  });
+});
+
+describe('The full sets and the other seat’s flowers in Quick tai', () => {
+  it('four flowers of one colour pay 4x from each of the three, itemised in the receipt', async () => {
+    const user = userEvent.setup();
+    await startQuickTai(user, 3);
+
+    await user.click(within(instantPanel()).getByRole('button', { name: 'More: Four flowers of one colour' }));
+
+    // $2 from each of 3 at 50¢ / $1
+    const block = within(payoutRegion()).getByRole('group', { name: /Instant payouts/ });
+    expect(within(block).getByRole('listitem', { name: 'Four flowers of one colour × 1: +$6.00' })).toHaveTextContent(
+      '$2.00 from each player',
+    );
+  });
+
+  it('both flowers of another seat’s number are paid by that one player, not by everyone', async () => {
+    const user = userEvent.setup();
+    await startQuickTai(user, 3);
+
+    await user.click(within(instantPanel()).getByRole('button', { name: 'More: Another seat’s flower pair' }));
+
+    const block = within(payoutRegion()).getByRole('group', { name: /Instant payouts/ });
+    expect(within(block).getByRole('listitem', { name: 'Another seat’s flower pair × 1: +$1.00' })).toHaveTextContent(
+      '$1.00 from that player',
+    );
   });
 });
 

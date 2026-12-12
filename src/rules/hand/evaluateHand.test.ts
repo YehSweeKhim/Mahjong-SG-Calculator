@@ -121,8 +121,8 @@ describe('evaluateHand with bonus tiles', () => {
       expect(result.reading).toBeNull();
       expect([result.tai, result.uncappedTai]).toEqual([5, 5]);
       expect(result.taiLines).toEqual([{ name: 'Eight Flowers (八花)', tai: 5, ruleId: 'eight-flowers' }]);
-      // 5 tai at 50¢ / $1, Shooter pay: 2 × $8 + $16 = $32
-      expect(result.payout.winnerCollectsCents).toBe(3200);
+      // 5 tai at 50¢ / $1, paid as a self-draw: 3 × $16
+      expect(result.payout.winnerCollectsCents).toBe(4800);
     });
 
     it("wins at the table's own Max tai", () => {
@@ -192,7 +192,7 @@ describe('evaluateHand with declared sets', () => {
   });
 
   it('scores a pong-only hand with a declared Pong and a Gang as Pongpong Hu', () => {
-    const result = evaluate('111m 999s CC', [RED_PONG, { kind: 'gang', tile: 'wind-north' }]);
+    const result = evaluate('555m 888s CC', [RED_PONG, { kind: 'gang', tile: 'wind-north' }]);
 
     expect(result.status === 'win' && result.taiLines.map((l) => l.name)).toContain('Pongpong Hu (对对胡)');
   });
@@ -225,29 +225,29 @@ describe('evaluateHand with declared sets', () => {
   });
 
   describe('Gang Instant Payouts', () => {
-    it('a concealed Gang pays 2x from each of the three opponents', () => {
+    it('a concealed Gang pays 4x from each of the three opponents', () => {
       const result = evaluate(ELEVEN, [{ kind: 'concealedGang', tile: 'dragon-red' }]);
 
-      // 2x is $1.00 at 50¢ / $1
+      // 4x is $2.00 at 50¢ / $1
       expect(result.status === 'win' && result.payout.instantPayouts).toEqual([
-        { kind: 'concealedGang', count: 1, totalCents: 300, payers: [{ role: 'eachOpponent', players: 3, centsEach: 100 }] },
+        { kind: 'concealedGang', count: 1, totalCents: 600, payers: [{ role: 'eachOpponent', players: 3, centsEach: 200 }] },
       ]);
     });
 
-    it('an exposed Gang pays x from each opponent', () => {
+    it('an exposed Gang pays 2x from each opponent', () => {
       const result = evaluate(ELEVEN, [{ kind: 'gang', tile: 'dragon-red' }]);
 
       expect(result.status === 'win' && result.payout.instantPayouts).toEqual([
-        { kind: 'exposedGang', count: 1, totalCents: 150, payers: [{ role: 'eachOpponent', players: 3, centsEach: 50 }] },
+        { kind: 'exposedGang', count: 1, totalCents: 300, payers: [{ role: 'eachOpponent', players: 3, centsEach: 100 }] },
       ]);
     });
 
-    it('an exposed Gang is 3x from the discarder alone under the gang-discarder house rule', () => {
+    it('an exposed Gang is 6x from the discarder alone under the gang-discarder house rule', () => {
       const settings = { ...DEFAULT_TABLE_SETTINGS, houseRules: { ...DEFAULT_TABLE_SETTINGS.houseRules, gangDiscarderPays: true } };
       const result = evaluate(ELEVEN, [{ kind: 'gang', tile: 'dragon-red' }], {}, settings);
 
       expect(result.status === 'win' && result.payout.instantPayouts[0]?.payers).toEqual([
-        { role: 'gangDiscarder', players: 1, centsEach: 150 },
+        { role: 'gangDiscarder', players: 1, centsEach: 300 },
       ]);
     });
 
@@ -265,16 +265,16 @@ describe('evaluateHand with declared sets', () => {
       ]);
 
       expect(result.status === 'win' && result.payout.instantPayouts.map((p) => [p.kind, p.totalCents])).toEqual([
-        ['exposedGang', 150],
-        ['concealedGang', 300],
+        ['exposedGang', 300],
+        ['concealedGang', 600],
       ]);
-      expect(result.status === 'win' && result.payout.instantTotalCents).toBe(450);
+      expect(result.status === 'win' && result.payout.instantTotalCents).toBe(900);
     });
 
     it('are uncapped and add to what the winner collects beside the hand', () => {
       const result = evaluate(ELEVEN, [{ kind: 'concealedGang', tile: 'dragon-red' }]);
 
-      expect(result.status === 'win' && result.payout.instantTotalCents).toBe(300);
+      expect(result.status === 'win' && result.payout.instantTotalCents).toBe(600);
     });
   });
 });
@@ -302,6 +302,40 @@ describe('All four winds declared, and the pair makes it bigger still', () => {
   it('still wins on the fourth wind alone, or with an ordinary pair, at 5 tai', () => {
     expect(score(winds('pong'), '', 13)).toEqual(['Four Great Blessings', 5]);
     expect(score(winds('pong'), '11m', 13)).toEqual(['Four Great Blessings', 5]);
+  });
+});
+
+describe('All three dragons declared: a win at once, as TheSmartLocal and singaporemahjong.com have it', () => {
+  const dragons = (kind: 'pong' | 'gang'): DeclaredSet[] =>
+    (['dragon-red', 'dragon-green', 'dragon-white'] as const).map((tile) => ({ kind, tile }));
+  const score = (declared: DeclaredSet[], rest: string, maxTai: 5 | 13 = 5) => {
+    const held = rest ? tiles(rest) : [];
+    const result = evaluateHand(
+      { tiles: held, winningTile: held.at(-1), winMethod: 'discard', seatWind: 'west', roundWind: 'east', declared },
+      { ...DEFAULT_TABLE_SETTINGS, maxTai },
+    );
+    return result.status === 'win' ? [result.taiLines.map((line) => line.name).join(), result.tai] : result.status;
+  };
+
+  it('wins on the third dragon alone, with none of the rest of the hand', () => {
+    expect(score(dragons('pong'), '')).toEqual(['Three Great Scholars', 5]);
+  });
+
+  it('does not need the rest to make sets and a pair, even when it is nearly all there', () => {
+    expect(score(dragons('pong'), '123m 459p 7s')).toEqual(['Three Great Scholars', 5]);
+  });
+
+  it('wins with Gangs of the dragons too', () => {
+    expect(score(dragons('gang'), '')).toEqual(['Three Great Scholars', 5]);
+  });
+
+  it('is not yet a win with only two dragons declared', () => {
+    expect(score(dragons('pong').slice(0, 2), '')).toBe('incomplete');
+  });
+
+  it('a whole hand still scores what it earns on top, as before', () => {
+    // sets and a pair all round: Three Great Scholars 5, plus Pongpong Hu 2 with the table limit raised
+    expect(score(dragons('pong'), '111m 55p', 13)).toEqual(['Three Great Scholars,Pongpong Hu (对对胡)', 5 + 2]);
   });
 });
 

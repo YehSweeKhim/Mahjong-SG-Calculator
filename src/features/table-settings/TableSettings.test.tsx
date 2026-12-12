@@ -56,14 +56,14 @@ describe('Table settings', () => {
     const first = render(<App storage={storage} />);
     await user.click(screen.getByRole('button', { name: /Stakes/ }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Stakes' }), '30¢ / 60¢ (三六半)');
-    await user.click(screen.getByRole('switch', { name: /Seven pairs/ }));
+    await user.click(screen.getByRole('switch', { name: /Seven Pairs/ }));
     first.unmount();
 
     render(<App storage={storage} />);
 
     expect(screen.getByRole('button', { name: /Stakes 30¢ \/ 60¢/ })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Stakes/ }));
-    expect(screen.getByRole('switch', { name: /Seven pairs/ })).toBeChecked();
+    expect(screen.getByRole('switch', { name: /Seven Pairs/ })).toBeChecked();
     expect(screen.getByRole('switch', { name: /Shooter pay/ })).not.toBeChecked();
   });
 
@@ -85,7 +85,7 @@ describe('Table settings', () => {
       within(chart)
         .getAllByRole('columnheader')
         .map((h) => h.textContent),
-    ).toEqual(['Tai', 'Winner drew it Zi mo (自摸), each pays', 'You threw it Shooter, pays for all 3']);
+    ).toEqual(['Tai', 'Winner drew it Zi Mo (自摸), each pays', 'You threw it Shooter, pays for all 3']);
     const threeTai = within(chart).getByRole('row', { name: /^3 / });
     expect(
       within(threeTai)

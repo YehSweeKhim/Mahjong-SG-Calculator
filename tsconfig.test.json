@@ -1,0 +1,10 @@
+{
+  // The tests, and the helpers they share (src/test): the app's settings, plus Node's types, since a few tests read files
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.test.tsbuildinfo",
+    "types": ["vite/client", "@testing-library/jest-dom", "node"]
+  },
+  "include": ["src"],
+  "exclude": []
+}

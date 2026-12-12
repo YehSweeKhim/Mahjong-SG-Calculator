@@ -127,9 +127,9 @@ describe('Scoring with bonus tiles', () => {
 
     await hold(user, ['Red 1', 'Red 2', 'Red 3', 'Red 4', 'Blue 1', 'Blue 2', 'Blue 3', 'Blue 4']);
 
-    // 5 tai (the default Max tai) at 50¢ / $1 under Shooter pay is $32, plus $12 of flower payouts counted in
-    // (four pairs, one yours and three from one player each, and two sets)
-    expect(payoutAmount()).toBe('$44.00');
+    // 5 tai (the default Max tai) at 50¢ / $1, paid as a self-draw: $16 from each of three is $48, plus $18 of flower
+    // payouts counted in (four pairs, one yours and three from one player each: $6, and two sets at $6 each)
+    expect(payoutAmount()).toBe('$66.00');
     expect(scoredLines(5)).toEqual(['Eight Flowers (八花)+5 tai']);
   });
 
@@ -139,10 +139,11 @@ describe('Scoring with bonus tiles', () => {
     await hold(user, ['Red 1', 'Red 2', 'Red 3', 'Red 4', 'Blue 1', 'Blue 2', 'Blue 3']);
     expect(within(payoutRegion()).getByText('14 to go')).toBeInTheDocument();
 
-    await user.click(within(bonusRow()).getByRole('switch', { name: /robbed/i }));
+    // the Guide quotes this label, and spells the ordinal out as it does everywhere
+    await user.click(within(bonusRow()).getByRole('switch', { name: /^I robbed the eighth flower/ }));
 
-    // $32 for 5 tai plus $8 of flower payouts (three pairs and the red set)
-    expect(payoutAmount()).toBe('$40.00');
+    // $32 for 5 tai plus $11 of flower payouts (three pairs, $5, and the red set, $6)
+    expect(payoutAmount()).toBe('$43.00');
   });
 
   it('offers the robbed-flower switch only with 7 flowers held', async () => {
@@ -215,5 +216,17 @@ describe('Undo and Clear with bonus tiles', () => {
 
     await user.click(screen.getByRole('button', { name: 'Clear hand' }));
     expect(bonusTile('Cat')).toHaveAttribute('aria-pressed', 'false');
+  });
+});
+
+describe('The flowers and animals are laid out in two groups', () => {
+  // On a phone the animals' names are wider than the tiles are, so they get a row of their own with room between them.
+  // A browser lays that out; here we can check the grouping it relies on.
+  it('keeps the eight flowers apart from the four animals', () => {
+    render(<App storage={createMemoryStorage()} />);
+    const groupOf = (name: RegExp) => screen.getByRole('button', { name }).closest('[data-bonus-group]')?.getAttribute('data-bonus-group');
+
+    for (const flower of [/Red 1 flower/i, /Blue 4 flower/i]) expect(groupOf(flower)).toBe('flowers');
+    for (const animal of [/^Cat/, /^Rat/, /^Rooster/, /^Centipede/]) expect(groupOf(animal)).toBe('animals');
   });
 });

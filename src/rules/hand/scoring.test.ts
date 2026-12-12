@@ -48,12 +48,19 @@ describe('Scoring a hand', () => {
       expect(lines('123m 456m 789m 234m 55m')).toEqual(['Full Colour 4']);
     });
 
-    it("Half 1's & 9's: only 1s, 9s, winds and dragons, 2 tai, on top of Pongpong Hu", () => {
-      expect(lines('NN 111m 999p EEE SSS')).toEqual(['Pongpong Hu (对对胡) 2', "Half 1's & 9's 2"]);
+    // TheSmartLocal's chart: Half 1's & 9's "You win 2 tai", 1's & 9's "You win 4 tai". Both are all Pongs, so Pongpong Hu
+    // isn't added on top
+    it("Half 1's & 9's: only 1s, 9s, winds and dragons, 2 tai in all", () => {
+      expect(lines('NN 111m 999p EEE SSS')).toEqual(["Half 1's & 9's 2"]);
     });
 
-    it("1's & 9's: only 1s and 9s, 4 tai, on top of Pongpong Hu", () => {
-      expect(lines('11s 111m 999m 111p 999s')).toEqual(['Pongpong Hu (对对胡) 2', "1's & 9's 4"]);
+    it("1's & 9's: only 1s and 9s, 4 tai in all", () => {
+      expect(lines('11s 111m 999m 111p 999s')).toEqual(["1's & 9's 4"]);
+    });
+
+    it("the winds and dragons still add their own tai to Half 1's & 9's", () => {
+      // West is both the seat and the round here: 2 tai for the hand, 1 for the dragon Pong, 1 each for the wind Pong
+      expect(lines('99m 111p WWW CCC 999s')).toEqual(['Dragon Pong (中) 1', 'Seat Wind (西) 1', 'Round Wind (西) 1', "Half 1's & 9's 2"]);
     });
 
     it('stacks: Half Colour and Pongpong Hu add up to 4 tai (singaporemahjong.com)', () => {
@@ -91,25 +98,25 @@ describe('Scoring a hand', () => {
 
     it('every tai line carries a rule id for the Guide', () => {
       const pongs = win('NN 111m 999p EEE SSS', 'discard', 13);
-      expect(pongs.status === 'win' && pongs.taiLines.map((l) => l.ruleId)).toEqual(['pongpong-hu', 'half-terminals']);
+      expect(pongs.status === 'win' && pongs.taiLines.map((l) => l.ruleId)).toEqual(['half-terminals']);
       const selfDrawn = win('123m 456p 789s EE CCC', 'selfDraw');
       expect(selfDrawn.status === 'win' && selfDrawn.taiLines.map((l) => l.ruleId)).toEqual(['dragon-pong', 'zi-mo', 'men-qing']);
     });
   });
 
   describe('capping at the Max tai', () => {
-    // Three Great Scholars 5, Pongpong Hu 2, Half Colour 2, Half 1's & 9's 2 = 11 tai, won on a discard that
+    // Three Great Scholars 5, Half Colour 2, Half 1's & 9's 2 = 9 tai (Pongpong Hu isn't added to it), won on a discard that
     // completes the last pong (so it is not Hidden Treasure)
     const BIG = '99m 111m CCC FFF PPP';
 
-    it.each([5, 6, 8, 10] as const)('an 11-tai hand is capped at a %i-tai limit, and says what it would have been', (maxTai) => {
+    it.each([5, 6, 8] as const)('a 9-tai hand is capped at a %i-tai limit, and says what it would have been', (maxTai) => {
       const result = win(BIG, 'discard', maxTai);
-      expect(result.status === 'win' && [result.tai, result.uncappedTai, result.payout.tai]).toEqual([maxTai, 11, maxTai]);
+      expect(result.status === 'win' && [result.tai, result.uncappedTai, result.payout.tai]).toEqual([maxTai, 9, maxTai]);
     });
 
-    it('at a 13-tai limit the same hand keeps all 11 tai', () => {
-      const result = win(BIG, 'discard', 13);
-      expect(result.status === 'win' && [result.tai, result.uncappedTai]).toEqual([11, 11]);
+    it.each([10, 13] as const)('at a %i-tai limit the same hand keeps all 9 tai', (maxTai) => {
+      const result = win(BIG, 'discard', maxTai);
+      expect(result.status === 'win' && [result.tai, result.uncappedTai]).toEqual([9, 9]);
     });
   });
 });

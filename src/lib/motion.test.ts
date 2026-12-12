@@ -256,7 +256,7 @@ describe('coinToss: the round coin flips when the round changes', () => {
 describe('swapSmoothly: swapping one view for another without a snap', () => {
   const card = () => {
     const el = element();
-    el.className = 'payout-col';
+    el.className = 'payout-column';
     return el;
   };
 
@@ -265,7 +265,7 @@ describe('swapSmoothly: swapping one view for another without a snap', () => {
     const el = card();
     const change = vi.fn();
 
-    swapSmoothly(change, '.payout-col');
+    swapSmoothly(change, '.payout-column');
 
     expect(change).toHaveBeenCalledTimes(1);
     expect(gsap.getTweensOf(el)).toHaveLength(1);
@@ -277,7 +277,7 @@ describe('swapSmoothly: swapping one view for another without a snap', () => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(min-width: 960px)' }));
     const el = card();
 
-    swapSmoothly(() => {}, '.payout-col');
+    swapSmoothly(() => {}, '.payout-column');
 
     const [tween] = gsap.getTweensOf(el);
     expect(tween?.vars).toHaveProperty('opacity');
@@ -291,7 +291,7 @@ describe('swapSmoothly: swapping one view for another without a snap', () => {
     const el = card();
     const change = vi.fn();
 
-    swapSmoothly(change, '.payout-col');
+    swapSmoothly(change, '.payout-column');
 
     expect(change).toHaveBeenCalledTimes(1);
     expect(gsap.getTweensOf(el)).toHaveLength(0);

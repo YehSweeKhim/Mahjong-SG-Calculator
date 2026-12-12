@@ -44,6 +44,12 @@ export function allFourWindsDeclared(declared: readonly DeclaredSet[]): boolean 
   return WINDS.every((wind) => winds.has(`wind-${wind}`));
 }
 
+/** A pong or gang of each of the three dragons is declared: the hand is won as soon as the third is. */
+export function allThreeDragonsDeclared(declared: readonly DeclaredSet[]): boolean {
+  const dragons = new Set(declared.filter((s) => s.kind !== 'chi').map((s) => s.tile));
+  return (['dragon-red', 'dragon-green', 'dragon-white'] as const).every((dragon) => dragons.has(dragon));
+}
+
 /** Seven Pairs: 2 tai, plus a one-suit colour and the way of winning. All honours is worth the Max tai instead. */
 export function scoreSevenPairs(tiles: TileId[], context: ScoringContext): TaiLine[] {
   if (tiles.every((t) => tileInfo(t).suit === 'honour'))
@@ -54,4 +60,6 @@ export function scoreSevenPairs(tiles: TileId[], context: ScoringContext): TaiLi
 }
 
 export const THIRTEEN_WONDERS_LINE: TaiLine = { name: 'Thirteen Wonders', tai: 13, ruleId: 'thirteen-wonders', limit: true };
+/** Not a limit hand: a whole hand can add more on top, as when the dragons come with four Pongs */
+export const THREE_GREAT_SCHOLARS_LINE: TaiLine = { name: 'Three Great Scholars', tai: 5, ruleId: 'three-great-scholars' };
 export const FOUR_GREAT_BLESSINGS_LINE: TaiLine = { name: 'Four Great Blessings', tai: 5, ruleId: 'four-great-blessings', limit: true };

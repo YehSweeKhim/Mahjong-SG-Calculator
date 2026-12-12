@@ -11,7 +11,7 @@ function NativeSelect({ className, ...props }: React.ComponentProps<'select'>) {
     <div data-slot="native-select-wrapper" className={cn('relative block has-[select:disabled]:opacity-50', className)}>
       <select
         data-slot="native-select"
-        className="h-[46px] w-full min-w-0 cursor-pointer appearance-none truncate rounded-[12px] border border-input bg-card py-0 pr-9 pl-3.5 font-display text-[16px] font-bold text-foreground tabular-nums outline-none hover:border-subtle-foreground focus-visible:border-foreground focus-visible:shadow-[0_0_0_3px_rgba(212,166,63,0.35)] disabled:cursor-not-allowed"
+        className="h-[46px] w-full min-w-0 cursor-pointer appearance-none truncate rounded-box border border-input bg-card py-0 pr-9 pl-3.5 font-display text-lead font-bold text-foreground tabular-nums outline-none hover:border-subtle-foreground focus-visible:border-foreground focus-visible:shadow-focus disabled:cursor-not-allowed"
         {...props}
       />
       <span

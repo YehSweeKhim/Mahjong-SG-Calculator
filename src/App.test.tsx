@@ -72,6 +72,23 @@ async function awayFor(ms: number) {
   setVisibility('visible');
 }
 
+describe('Room under the last card', () => {
+  it('is generous on both calculator modes, so the last card scrolls clear of the nav, and normal elsewhere', async () => {
+    const user = userEvent.setup();
+    render(<App storage={createMemoryStorage()} />);
+    const main = () => screen.getByRole('main');
+
+    expect(main()).toHaveClass('extra-bottom-space');
+    await user.click(screen.getByRole('tab', { name: 'Quick tai' }));
+    expect(main()).toHaveClass('extra-bottom-space');
+
+    await user.click(screen.getByRole('button', { name: 'Guide' }));
+    expect(main()).not.toHaveClass('extra-bottom-space');
+    await user.click(screen.getByRole('button', { name: /Stakes/ }));
+    expect(main()).not.toHaveClass('extra-bottom-space');
+  });
+});
+
 describe('Coming back to the app', () => {
   afterEach(() => {
     vi.restoreAllMocks();

@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import { WithZh } from '@/components/display/WithZh';
-import { GoButton } from '@/components/controls/GoButton';
+import { WithChinese } from '@/components/WithChinese';
+import { GoButton } from '@/components/GoButton';
 import { Switch } from '@/components/ui/switch';
 
 interface Props {
@@ -24,15 +24,15 @@ export function HouseRuleRow({ label, description, guide, checked, onChange, onO
     <div className="flex items-center justify-between gap-4 border-b border-border py-3 last:border-b-0">
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <label className="cursor-pointer text-[15px] font-bold" htmlFor={id}>
+          <label className="cursor-pointer text-label font-bold" htmlFor={id}>
             <span id={`${id}-name`}>
-              <WithZh>{label}</WithZh>
+              <WithChinese>{label}</WithChinese>
             </span>
           </label>
           {guide && <GoButton label="Examples" description={`See ${guide.name} in the Guide`} go={() => onOpenRule(guide.ruleId)} />}
         </span>
-        <label className="cursor-pointer text-[12.5px] leading-[1.4] text-subtle-foreground" htmlFor={id} id={`${id}-note`}>
-          <WithZh>{description}</WithZh>
+        <label className="cursor-pointer text-caption leading-[1.4] text-subtle-foreground" htmlFor={id} id={`${id}-note`}>
+          <WithChinese>{description}</WithChinese>
         </label>
       </div>
       <Switch

@@ -68,16 +68,15 @@ const isConcealedPong = (set: Reading['sets'][number]) => set.kind === 'pong' &&
 
 /**
  * The hands worth the table's Max tai: Eighteen Arhats (four gangs), All Honours, and Hidden Treasure (four
- * concealed pongs; on a discard the winning tile must make the pair, or the last pong was claimed).
+ * concealed pongs, won by self-draw).
  */
-function maxTaiHand(reading: Reading, tiles: TileId[], { maxTai, winMethod, winningTile }: ScoringContext): TaiLine | undefined {
+function maxTaiHand(reading: Reading, tiles: TileId[], { maxTai, winMethod }: ScoringContext): TaiLine | undefined {
   const limit = (name: string, ruleId: string): TaiLine => ({ name, tai: maxTai, ruleId, limit: true });
   if (reading.sets.filter(isGang).length === 4) return limit('Eighteen Arhats', 'eighteen-arhats');
   if (tiles.every((t) => tileInfo(t).suit === 'honour')) return limit('All Honours', 'all-honours');
-  const hidden =
-    reading.sets.filter(isConcealedPong).length === 4 &&
-    (winMethod === 'selfDraw' || (winningTile !== undefined && winningTile === reading.pair));
-  if (hidden) return limit('Hidden Treasure', 'hidden-treasure');
+  // Hidden Treasure is "four concealed pongs completed by self-draw" (singaporemahjongclub.com, Seedly): thrown the winning
+  // tile, even to make the pair, the hand is an ordinary one
+  if (reading.sets.filter(isConcealedPong).length === 4 && winMethod === 'selfDraw') return limit('Hidden Treasure', 'hidden-treasure');
   return undefined;
 }
 
@@ -113,24 +112,28 @@ export function scoreReading(reading: Reading, context: ScoringContext): TaiLine
   } else if (windPongs.length === 3 && pairIsWind) {
     lines.push({ name: 'Four Lesser Blessings', tai: 2, ruleId: 'four-lesser-blessings' });
   } else {
-    if (ponged.has(`wind-${seatWind}`)) lines.push({ name: `Seat Wind (${WIND_LABELS[seatWind].zh})`, tai: 1, ruleId: 'seat-wind' });
-    if (ponged.has(`wind-${roundWind}`)) lines.push({ name: `Round Wind (${WIND_LABELS[roundWind].zh})`, tai: 1, ruleId: 'round-wind' });
+    if (ponged.has(`wind-${seatWind}`)) lines.push({ name: `Seat Wind (${WIND_LABELS[seatWind].chinese})`, tai: 1, ruleId: 'seat-wind' });
+    if (ponged.has(`wind-${roundWind}`))
+      lines.push({ name: `Round Wind (${WIND_LABELS[roundWind].chinese})`, tai: 1, ruleId: 'round-wind' });
   }
 
-  if (!greatBlessings && reading.sets.every((s) => s.kind === 'pong'))
+  const suits = new Set(tiles.map((t) => tileInfo(t).suit).filter((suit) => suit !== 'honour'));
+  const hasHonours = tiles.some((t) => tileInfo(t).suit === 'honour');
+  // All honours is its own big hand, so these need at least one 1 or 9. Such a hand is always all Pongs, and is worth
+  // 2 tai (Half 1's & 9's) or 4 (1's & 9's) in all, as TheSmartLocal's chart has it: Pongpong Hu isn't added on top
+  const terminalsLine: TaiLine | undefined =
+    suits.size > 0 && tiles.every((t) => isTerminal(t) || tileInfo(t).suit === 'honour')
+      ? hasHonours
+        ? { name: "Half 1's & 9's", tai: 2, ruleId: 'half-terminals' }
+        : { name: "1's & 9's", tai: 4, ruleId: 'terminals' }
+      : undefined;
+
+  if (!greatBlessings && !terminalsLine && reading.sets.every((s) => s.kind === 'pong'))
     lines.push({ name: 'Pongpong Hu (对对胡)', tai: 2, ruleId: 'pongpong-hu' });
 
   const colour = colourLine(tiles);
   if (colour) lines.push(colour);
-
-  const suits = new Set(tiles.map((t) => tileInfo(t).suit).filter((suit) => suit !== 'honour'));
-  const hasHonours = tiles.some((t) => tileInfo(t).suit === 'honour');
-  // All honours is its own big hand, so these need at least one 1 or 9
-  if (suits.size > 0 && tiles.every((t) => isTerminal(t) || tileInfo(t).suit === 'honour')) {
-    lines.push(
-      hasHonours ? { name: "Half 1's & 9's", tai: 2, ruleId: 'half-terminals' } : { name: "1's & 9's", tai: 4, ruleId: 'terminals' },
-    );
-  }
+  if (terminalsLine) lines.push(terminalsLine);
 
   lines.push(...pingHuVerdict(reading, context).lines);
 

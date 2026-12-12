@@ -4,7 +4,7 @@
 .round-pill-coin {
   background: radial-gradient(
     circle at 38% 28%,
-    color-mix(in srgb, var(--gem) 40%, #fff) 0%,
+    color-mix(in srgb, var(--gem) 40%, var(--white)) 0%,
     var(--gem) 50%,
     color-mix(in srgb, var(--gem) 70%, #000) 100%
   );
@@ -16,7 +16,7 @@
 }
 .round-pill-coin {
   --gem: #d9a93f;
-  --gem-ink: #3d2a05;
+  --gem-ink: var(--gold-ink);
   --rim: #8a5f17;
 }
 /* A part pops when its value changes (the element is remounted), and the payout slides in from nothing */
@@ -78,9 +78,9 @@
 @keyframes toggle-flash {
   50% {
     scale: 1.1;
-    background-color: rgba(243, 216, 142, 0.75);
+    background-color: color-mix(in srgb, var(--gold-soft) 75%, transparent);
   }
 }
-.payout-col[data-pill-target] {
-  border-radius: var(--r-lg);
+.payout-column[data-pill-target] {
+  border-radius: var(--border-radius-lg);
 }

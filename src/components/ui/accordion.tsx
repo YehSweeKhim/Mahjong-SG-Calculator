@@ -1,5 +1,5 @@
 import { Accordion as AccordionPrimitive } from '@base-ui/react/accordion';
-import { ChevronIcon } from '@/components/display/icons';
+import { ChevronIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
 /**

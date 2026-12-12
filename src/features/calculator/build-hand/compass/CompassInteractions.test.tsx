@@ -33,7 +33,6 @@ const needle = () => document.querySelector<HTMLElement>('.dial-needle')!.style.
 const TOP = { clientX: 68, clientY: 14 };
 const RIGHT = { clientX: 122, clientY: 68 };
 const BOTTOM = { clientX: 68, clientY: 122 };
-const LEFT = { clientX: 14, clientY: 68 };
 const pointer = { pointerId: 1, pointerType: 'touch', button: 0 };
 
 describe('Dragging the needle', () => {
@@ -41,15 +40,16 @@ describe('Dragging the needle', () => {
     open();
     const d = dial();
 
-    fireEvent.pointerDown(d, { ...pointer, ...RIGHT });
-    fireEvent.pointerMove(d, { ...pointer, ...BOTTOM });
+    // East starts at the bottom, with South on its right, as at the table
+    fireEvent.pointerDown(d, { ...pointer, ...BOTTOM });
+    fireEvent.pointerMove(d, { ...pointer, ...RIGHT });
 
     expect(seat('South')).toHaveAttribute('data-lit');
     expect(seat('East')).toBeChecked(); // nothing chosen until you let go
-    expect(needle()).toBe('180deg');
+    expect(needle()).toBe('90deg');
     expect(vibrate).toHaveBeenCalledWith(10);
 
-    fireEvent.pointerUp(d, { ...pointer, ...BOTTOM });
+    fireEvent.pointerUp(d, { ...pointer, ...RIGHT });
 
     expect(seat('South')).toBeChecked();
     expect(seat('South')).not.toHaveAttribute('data-lit');
@@ -59,14 +59,14 @@ describe('Dragging the needle', () => {
     open();
     const d = dial();
 
-    fireEvent.pointerDown(d, { ...pointer, ...RIGHT });
-    fireEvent.pointerMove(d, { ...pointer, ...BOTTOM });
-    fireEvent.pointerMove(d, { ...pointer, clientX: 70, clientY: 122 }); // still South
-    fireEvent.pointerMove(d, { ...pointer, ...LEFT });
+    fireEvent.pointerDown(d, { ...pointer, ...BOTTOM });
+    fireEvent.pointerMove(d, { ...pointer, ...RIGHT });
+    fireEvent.pointerMove(d, { ...pointer, clientX: 122, clientY: 70 }); // still South
+    fireEvent.pointerMove(d, { ...pointer, ...TOP });
 
     expect(seat('West')).toHaveAttribute('data-lit');
     expect(vibrate).toHaveBeenCalledTimes(2);
-    fireEvent.pointerUp(d, { ...pointer, ...LEFT });
+    fireEvent.pointerUp(d, { ...pointer, ...TOP });
     expect(seat('West')).toBeChecked();
   });
 
@@ -88,12 +88,12 @@ describe('Dragging the needle', () => {
     open();
     const d = dial();
 
-    fireEvent.pointerDown(d, { ...pointer, ...RIGHT });
-    fireEvent.pointerMove(d, { ...pointer, ...BOTTOM });
+    fireEvent.pointerDown(d, { ...pointer, ...BOTTOM });
+    fireEvent.pointerMove(d, { ...pointer, ...RIGHT });
     fireEvent.pointerCancel(d, pointer);
 
     expect(seat('East')).toBeChecked();
-    expect(needle()).toBe('90deg');
+    expect(needle()).toBe('180deg');
     expect(seat('South')).not.toHaveAttribute('data-lit');
   });
 });
@@ -102,12 +102,12 @@ describe('Changing seat', () => {
   it('turns the needle the shortest way round', async () => {
     const user = userEvent.setup();
     open();
-    expect(needle()).toBe('90deg');
+    expect(needle()).toBe('180deg');
 
     await user.click(seat('North'));
-    expect(needle()).toBe('0deg');
+    expect(needle()).toBe('270deg');
     await user.click(seat('West'));
-    expect(needle()).toBe('-90deg');
+    expect(needle()).toBe('360deg');
   });
 
   it('spins the rim, leaving the chosen gem to grow smoothly by itself', async () => {
@@ -130,7 +130,7 @@ describe('Changing seat', () => {
     await user.click(seat('South'));
 
     expect(animated).not.toContain('dial-rim');
-    expect(needle()).toBe('180deg'); // it still points at your seat
+    expect(needle()).toBe('90deg'); // it still points at your seat
   });
 });
 

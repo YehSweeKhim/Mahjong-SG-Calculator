@@ -5,7 +5,7 @@
  * column wide, and it has none above or below, so a row with a tray is no taller than a row without: the hand
  * doesn't jump when a set goes in. Its edge is a shadow, which takes no room.
  */
-export const TRAY = 'rounded-[8px] bg-[rgba(34,29,26,0.07)] shadow-[inset_0_1px_3px_rgba(34,29,26,0.22),0_0_0_1.5px_rgba(34,29,26,0.28)]';
+export const TRAY = 'rounded-chip bg-foreground/7 shadow-tray';
 
 /**
  * The × on the corner of anything in the rack that can be removed, a single tile or a tile in a set. A mouse sees
@@ -13,4 +13,4 @@ export const TRAY = 'rounded-[8px] bg-[rgba(34,29,26,0.07)] shadow-[inset_0_1px_
  * from a circle half as big again around it.
  */
 export const REMOVE_MARK =
-  'flex items-center justify-center absolute -top-[7px] -right-1.5 z-3 size-5 scale-[0.7] rounded-full border-0 bg-inverse p-0 text-[13px] leading-none text-inverse-foreground opacity-0 shadow-[0_0_0_2px_var(--paper-2)] transition-[opacity,scale] duration-[140ms] ease-(--ease) group-hover:scale-100 group-hover:opacity-100 hover:bg-primary focus-visible:scale-100 focus-visible:opacity-100 [@media(hover:none)]:scale-[0.85] [@media(hover:none)]:opacity-75 [@media(hover:none)]:before:absolute [@media(hover:none)]:before:-inset-[6px] [@media(hover:none)]:before:content-[""]';
+  'flex items-center justify-center absolute -top-1.75 -right-1.5 z-3 size-5 scale-[0.7] rounded-full border-0 bg-inverse p-0 text-small leading-none text-inverse-foreground opacity-0 shadow-[0_0_0_2px_var(--paper-2)] transition-[opacity,scale] duration-[140ms] ease-(--ease) group-hover:scale-100 group-hover:opacity-100 hover:bg-primary focus-visible:scale-100 focus-visible:opacity-100 [@media(hover:none)]:scale-[0.85] [@media(hover:none)]:opacity-75 [@media(hover:none)]:before:absolute [@media(hover:none)]:before:-inset-1.5 [@media(hover:none)]:before:content-[""]';

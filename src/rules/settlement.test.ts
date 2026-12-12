@@ -5,7 +5,10 @@ import {
   calculateQuickPayout,
   DEFAULT_HOUSE_RULES,
   discardShares,
+  INSTANT_KINDS,
   DEFAULT_TABLE_SETTINGS,
+  maxInstantCount,
+  NO_INSTANT_PAYOUTS,
   type HandPayout,
   type TableSettings,
   type TableStakesPresetId,
@@ -167,32 +170,58 @@ describe('Instant Payouts in Quick tai', () => {
     expect(payout.instantTotalCents).toBe(0);
   });
 
-  it('exposed Gang: x from each opponent', () => {
+  it('exposed Gang: 2x (the large amount) from each opponent', () => {
     const payout = calculateQuickPayout({ tai: 3, winMethod: 'discard', instant: { exposedGang: 1 } });
 
     expect(payout.instantPayouts).toEqual([
-      { kind: 'exposedGang', count: 1, totalCents: 150, payers: [{ role: 'eachOpponent', players: 3, centsEach: 50 }] },
+      { kind: 'exposedGang', count: 1, totalCents: 300, payers: [{ role: 'eachOpponent', players: 3, centsEach: 100 }] },
     ]);
-    expect(payout.instantTotalCents).toBe(150);
+    expect(payout.instantTotalCents).toBe(300);
   });
 
-  it('exposed Gang with "Exposed Gang: discarder pays" on: 3x from the discarder alone', () => {
+  it('exposed Gang with "Exposed Gang: discarder pays" on: all three shares, 6x, from the discarder alone', () => {
     const payout = calculateQuickPayout(
       { tai: 3, winMethod: 'discard', instant: { exposedGang: 2 } },
       table({}, { gangDiscarderPays: true }),
     );
 
     expect(payout.instantPayouts).toEqual([
-      { kind: 'exposedGang', count: 2, totalCents: 300, payers: [{ role: 'gangDiscarder', players: 1, centsEach: 300 }] },
+      { kind: 'exposedGang', count: 2, totalCents: 600, payers: [{ role: 'gangDiscarder', players: 1, centsEach: 600 }] },
     ]);
   });
 
-  it('concealed Gang: 2x from each opponent', () => {
+  it('concealed Gang: twice an exposed one, 4x from each opponent', () => {
     const payout = calculateQuickPayout({ tai: 3, winMethod: 'discard', instant: { concealedGang: 1 } });
 
     expect(payout.instantPayouts).toEqual([
-      { kind: 'concealedGang', count: 1, totalCents: 300, payers: [{ role: 'eachOpponent', players: 3, centsEach: 100 }] },
+      { kind: 'concealedGang', count: 1, totalCents: 600, payers: [{ role: 'eachOpponent', players: 3, centsEach: 200 }] },
     ]);
+  });
+
+  it('four flowers of a colour: 4x from each opponent', () => {
+    const payout = calculateQuickPayout({ tai: 3, winMethod: 'discard', instant: { bonusSet: 2 } });
+
+    expect(payout.instantPayouts).toEqual([
+      { kind: 'bonusSet', count: 2, totalCents: 1200, payers: [{ role: 'eachOpponent', players: 3, centsEach: 400 }] },
+    ]);
+  });
+
+  it('both flowers of another seat’s number: 2x from that one player alone', () => {
+    const payout = calculateQuickPayout({ tai: 3, winMethod: 'discard', instant: { otherFlowerPair: 2 } });
+
+    expect(payout.instantPayouts).toEqual([
+      { kind: 'otherFlowerPair', count: 2, totalCents: 200, payers: [{ role: 'seatPlayer', players: 1, centsEach: 200 }] },
+    ]);
+  });
+
+  it('stops each kind at what one hand can have: 3 pair payouts, 2 flower sets, 3 other-seat pairs, 4 gangs', () => {
+    const counts = { ...NO_INSTANT_PAYOUTS, bonusPayout: 2, bonusPayoutAtStart: 1 };
+
+    expect(maxInstantCount('bonusPayout', counts)).toBe(2);
+    expect(maxInstantCount('bonusPayoutAtStart', counts)).toBe(1);
+    expect(maxInstantCount('bonusSet', counts)).toBe(2);
+    expect(maxInstantCount('otherFlowerPair', counts)).toBe(3);
+    expect(maxInstantCount('exposedGang', counts)).toBe(4);
   });
 
   it('animal or flower payout: 2x from each opponent, whatever An Yao 2× says', () => {
@@ -229,11 +258,11 @@ describe('Instant Payouts in Quick tai', () => {
     const payout = calculateQuickPayout({ tai: 3, winMethod: 'discard', instant: { bonusPayout: 2, exposedGang: 1, concealedGang: 3 } });
 
     expect(payout.instantPayouts.map((i) => [i.kind, i.count, i.totalCents])).toEqual([
-      ['exposedGang', 1, 150],
-      ['concealedGang', 3, 900],
+      ['exposedGang', 1, 300],
       ['bonusPayout', 2, 600],
+      ['concealedGang', 3, 1800],
     ]);
-    expect(payout.instantTotalCents).toBe(1650);
+    expect(payout.instantTotalCents).toBe(2700);
     expect(payout.winnerCollectsCents).toBe(800);
   });
 
@@ -241,7 +270,7 @@ describe('Instant Payouts in Quick tai', () => {
     const payout = calculateQuickPayout({ tai: 13, winMethod: 'selfDraw', instant: { concealedGang: 4 } });
 
     expect(payout.tai).toBe(5);
-    expect(payout.instantTotalCents).toBe(4 * 300);
+    expect(payout.instantTotalCents).toBe(4 * 600);
   });
 
   it('use the 1-tai amounts of the table stakes: San Liu Ban and Custom', () => {
@@ -249,7 +278,7 @@ describe('Instant Payouts in Quick tai', () => {
       { tai: 5, winMethod: 'discard', instant: { exposedGang: 1, concealedGang: 1 } },
       table({ stakesId: 'sanLiuBan' }),
     );
-    expect(sanLiuBan.instantPayouts.map((i) => i.payers[0]?.centsEach)).toEqual([30, 60]);
+    expect(sanLiuBan.instantPayouts.map((i) => i.payers[0]?.centsEach)).toEqual([60, 120]);
 
     const custom = calculateQuickPayout(
       { tai: 1, winMethod: 'discard', instant: { bonusPayout: 1 } },
@@ -299,5 +328,18 @@ describe('What the winner collects in all', () => {
   it('is the hand payout, with the instant payouts when they are being added', () => {
     expect(totalCollected(payout, true)).toBe(1100);
     expect(totalCollected(payout, false)).toBe(800);
+  });
+});
+
+describe('The order Instant Payouts are listed in', () => {
+  // Most often met first, so the one a player is looking for is near the top of Quick tai and of the receipt.
+  // A Gang and an animal or flower pair turn up in many hands (the Guide ranks the Gang first); the rest are rare, and An Yao is a house rule.
+  it('goes from the most common to the rarest', () => {
+    expect(INSTANT_KINDS).toEqual(['exposedGang', 'bonusPayout', 'otherFlowerPair', 'concealedGang', 'bonusSet', 'bonusPayoutAtStart']);
+  });
+
+  it('lists every kind once', () => {
+    expect(new Set(INSTANT_KINDS).size).toBe(INSTANT_KINDS.length);
+    expect(INSTANT_KINDS).toHaveLength(6);
   });
 });

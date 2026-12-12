@@ -44,28 +44,42 @@ export function totalCollected(payout: Pick<HandPayout, 'winnerCollectsCents' | 
 }
 
 /**
- * The Instant Payouts Quick tai can count: exposed gang, concealed gang, an animal or flower payout,
- * and an animal or flower payout already held in the starting tiles (before replacing flowers), which
- * An Yao 2× doubles.
+ * The Instant Payouts Quick tai can count: exposed gang, concealed gang, an animal or flower pair paid by everyone,
+ * one already held in the starting tiles (before replacing flowers), which An Yao 2× doubles, a full set of four
+ * flowers of one colour, and both flowers of another seat's number, paid by that seat's player alone.
  */
-export type InstantKind = 'exposedGang' | 'concealedGang' | 'bonusPayout' | 'bonusPayoutAtStart';
+export type InstantKind = 'exposedGang' | 'concealedGang' | 'bonusPayout' | 'bonusPayoutAtStart' | 'bonusSet' | 'otherFlowerPair';
 
-/** Instant Payout kinds in the order they are itemised */
-export const INSTANT_KINDS: readonly InstantKind[] = ['exposedGang', 'concealedGang', 'bonusPayout', 'bonusPayoutAtStart'];
+/**
+ * Instant Payout kinds in the order they are itemised and offered, the most often met first, as the Guide ranks them: a
+ * Gang and an animal or flower pair turn up in many hands, another seat's flower pair now and then; a concealed Gang and a set of
+ * four flowers are rare, and An Yao (held in the first tiles) is only a house rule. This is a judgement of how
+ * often they come up, not something the rule sources rank.
+ */
+export const INSTANT_KINDS: readonly InstantKind[] = [
+  'exposedGang',
+  'bonusPayout',
+  'otherFlowerPair',
+  'concealedGang',
+  'bonusSet',
+  'bonusPayoutAtStart',
+];
 
-/** The Instant Payouts a built hand's Bonus Tiles earn: Cat + Rat, Rooster + Centipede, two flowers of one number, a one-colour set of four. */
+/** The Instant Payouts a built hand's Bonus Tiles earn: Cat + Rat, Rooster + Centipede, two flowers of one number, a one-colour set of four flowers. */
 export type BonusInstantKind = 'catRat' | 'roosterCentipede' | 'flowerPair' | 'flowerSet';
 
 export type InstantCounts = Record<InstantKind, number>;
 
 /**
- * How many of each group one hand can really have. Gangs: 4, as a hand is four sets. Animal and flower payouts
- * paid by everyone: 5 (cat with rat, rooster with centipede, your own flower pair, and the two colour sets),
- * however many of them were held from the start.
+ * How many of each group one hand can really have. Gangs: 4, as a hand is four sets. Pairs paid by everyone: 3
+ * (cat with rat, rooster with centipede, and your own flower pair), however many were held from the start. Full
+ * sets of flowers: 2, one for each colour. Other seats' flower pairs: 3, one for each other seat.
  */
 const INSTANT_LIMITS: { kinds: readonly InstantKind[]; most: number }[] = [
   { kinds: ['exposedGang', 'concealedGang'], most: 4 },
-  { kinds: ['bonusPayout', 'bonusPayoutAtStart'], most: 5 },
+  { kinds: ['bonusPayout', 'bonusPayoutAtStart'], most: 3 },
+  { kinds: ['bonusSet'], most: 2 },
+  { kinds: ['otherFlowerPair'], most: 3 },
 ];
 
 /** The highest this kind's count can go, given what is already counted in its group. */
@@ -75,7 +89,14 @@ export function maxInstantCount(kind: InstantKind, counts: InstantCounts): numbe
   return group.most - group.kinds.reduce((sum, k) => sum + (k === kind ? 0 : counts[k]), 0);
 }
 
-export const NO_INSTANT_PAYOUTS: InstantCounts = { exposedGang: 0, concealedGang: 0, bonusPayout: 0, bonusPayoutAtStart: 0 };
+export const NO_INSTANT_PAYOUTS: InstantCounts = {
+  exposedGang: 0,
+  concealedGang: 0,
+  bonusPayout: 0,
+  bonusPayoutAtStart: 0,
+  bonusSet: 0,
+  otherFlowerPair: 0,
+};
 
 export interface InstantPayer {
   /** Every opponent; (Exposed gang: discarder pays) whoever threw the gang tile; or the one player whose seat a flower pair belongs to */
@@ -120,25 +141,29 @@ export function calculateQuickPayout(
 }
 
 /**
- * Quick tai's bites, priced from the 1-tai amounts (x = small, 2x = large) and never capped.
- * An Yao 2× doubles only the payouts the player says were held in the starting tiles.
+ * Quick tai's bites, priced from the 1-tai amounts (x = small, 2x = large) and never capped: an exposed Gang or an
+ * animal or flower payout is 2x from each opponent, and a concealed Gang 4x. Singapore sources agree on this ratio
+ * (singaporemahjong.com, singaporemahjongclub.com/scoring-guide, singaporemahjongrules.com): on a 1/2 table a Gang
+ * pays 2 and a concealed Gang 4. An Yao 2× doubles only the payouts the player says were held in the starting tiles.
  */
 function quickInstantPayouts(instant: Partial<InstantCounts>, settings: TableSettings): InstantPayout[] {
-  const { u: x, s: twoX } = stakesAt(MIN_TAI, settings);
+  const { s: twoX } = stakesAt(MIN_TAI, settings);
   const discarderPays = settings.houseRules.gangDiscarderPays;
   const anYao = settings.houseRules.anYaoDouble ? 2 : 1;
   return INSTANT_KINDS.flatMap((kind) => {
     const raw = instant[kind] ?? 0;
     const count = Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0;
     if (count === 0) return [];
+    // Each opponent's share: 2x for an exposed Gang or a pair, 4x for a concealed Gang or a full set
+    const each = (kind === 'concealedGang' || kind === 'bonusSet' ? 2 : 1) * twoX * count;
     const payers: InstantPayer[] =
-      kind === 'exposedGang'
-        ? discarderPays
-          ? [{ role: 'gangDiscarder', players: 1, centsEach: 3 * x * count }]
-          : [{ role: 'eachOpponent', players: 3, centsEach: x * count }]
-        : kind === 'bonusPayoutAtStart'
-          ? [{ role: 'eachOpponent', players: 3, centsEach: anYao * twoX * count }]
-          : [{ role: 'eachOpponent', players: 3, centsEach: twoX * count }];
+      kind === 'exposedGang' && discarderPays
+        ? [{ role: 'gangDiscarder', players: 1, centsEach: 3 * each }]
+        : kind === 'otherFlowerPair'
+          ? [{ role: 'seatPlayer', players: 1, centsEach: each }]
+          : kind === 'bonusPayoutAtStart'
+            ? [{ role: 'eachOpponent', players: 3, centsEach: anYao * each }]
+            : [{ role: 'eachOpponent', players: 3, centsEach: each }];
     const totalCents = payers.reduce((sum, p) => sum + p.players * p.centsEach, 0);
     return [{ kind, count, totalCents, payers }];
   });

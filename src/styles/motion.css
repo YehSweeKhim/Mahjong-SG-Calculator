@@ -10,8 +10,8 @@
   opacity: 0;
   background: var(--paper);
   box-shadow:
-    0 1px 2px rgba(34, 29, 26, 0.08),
-    0 6px 14px -6px rgba(34, 29, 26, 0.28);
+    0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent),
+    0 6px 14px -6px color-mix(in srgb, var(--ink) 28%, transparent);
   transition:
     translate 0.3s var(--ease),
     width 0.3s var(--ease),
@@ -56,20 +56,20 @@
 [data-first-load] > header > div > * {
   animation: bar-in 0.45s var(--ease) backwards;
 }
-[data-first-load] .work-col > *,
-[data-first-load] .payout-col {
+[data-first-load] .work-column > *,
+[data-first-load] .payout-column {
   animation: rise 0.5s var(--ease) backwards;
 }
-[data-first-load] .work-col > :nth-child(2) {
+[data-first-load] .work-column > :nth-child(2) {
   animation-delay: 0.08s;
 }
-[data-first-load] .work-col > :nth-child(3) {
+[data-first-load] .work-column > :nth-child(3) {
   animation-delay: 0.16s;
 }
-[data-first-load] .work-col > :nth-child(4) {
+[data-first-load] .work-column > :nth-child(4) {
   animation-delay: 0.24s;
 }
-[data-first-load] .payout-col {
+[data-first-load] .payout-column {
   animation-delay: 0.12s;
 }
 [data-first-load] .tile {
@@ -114,13 +114,13 @@
     transform: translateY(-45%);
   }
 }
-.amount {
+.payout-figure {
   display: inline-block;
 }
-.amount[data-direction='up'] {
+.payout-figure[data-direction='up'] {
   animation: amount-up 0.35s var(--ease);
 }
-.amount[data-direction='down'] {
+.payout-figure[data-direction='down'] {
   animation: amount-down 0.35s var(--ease);
 }
 
@@ -146,11 +146,11 @@
   pointer-events: none;
   background: radial-gradient(circle at 35% 30%, #fff3c4, #e7b84b 55%, #9a6b1a);
   box-shadow:
-    inset 0 0 0 1px rgba(122, 90, 18, 0.5),
-    0 1px 3px rgba(34, 29, 26, 0.3);
+    inset 0 0 0 1px color-mix(in srgb, var(--note-label) 50%, transparent),
+    0 1px 3px color-mix(in srgb, var(--ink) 30%, transparent);
 }
 
-/* A pressed tile or button leans towards the finger and sinks (lib/useTilt.ts says where the finger is) */
+/* A pressed tile or button leans towards the finger and sinks (hooks/useTilt.ts says where the finger is) */
 [data-tilt]:active:not(:disabled) {
   transform: perspective(320px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(0.95);
 }
@@ -165,7 +165,11 @@
     inset: 0;
     border-radius: 8px;
     pointer-events: none;
-    background: radial-gradient(circle at var(--sheen-x, 50%) var(--sheen-y, 30%), rgba(255, 255, 255, 0.5), transparent 55%);
+    background: radial-gradient(
+      circle at var(--sheen-x, 50%) var(--sheen-y, 30%),
+      color-mix(in srgb, var(--white) 50%, transparent),
+      transparent 55%
+    );
   }
 }
 

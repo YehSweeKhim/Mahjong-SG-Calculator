@@ -12,13 +12,14 @@
 @theme {
   --color-*: initial;
   --breakpoint-*: initial;
+  /* Tailwind's own sizes (text-sm, text-xl) go too: the only sizes are the type scale below */
+  --text-*: initial;
 
   /* The app's three screen widths. max-desktop: means below 960px, as the old media queries did. */
   --breakpoint-phone: 32.5625rem; /* 521px: below it, phones */
   --breakpoint-tablet: 45.0625rem; /* 721px: below it, the nav moves to the bottom */
   --breakpoint-desktop: 60rem; /* 960px: below it, columns stack */
 }
-
 /* Colours use shadcn/ui's token names, so components added with the shadcn CLI work unchanged:
    a surface token (card) pairs with a -foreground token (the text on it). The values point at the
    app's palette in palette.css, so there is one palette. Change a value here, or a palette value
@@ -31,12 +32,12 @@
   --popover: var(--paper);
   --popover-foreground: var(--ink);
   --primary: var(--coral); /* the main action and the chosen option */
-  --primary-foreground: #fff;
+  --primary-foreground: var(--white);
   --secondary: var(--paper-2);
   --secondary-foreground: var(--ink);
   --muted: var(--paper-2); /* recessed areas */
   --muted-foreground: var(--ink-2);
-  --accent: rgba(34, 29, 26, 0.07); /* the hover wash */
+  --accent: color-mix(in srgb, var(--ink) 7%, transparent); /* the hover wash */
   --accent-foreground: var(--ink);
   --destructive: var(--coral-ink); /* removes something */
   --border: var(--line);
@@ -45,13 +46,13 @@
 
   /* The app's own roles, beyond shadcn's set */
   --inverse: var(--ink); /* the dark fill: the stakes button while Table settings is open */
-  --inverse-foreground: #fff;
+  --inverse-foreground: var(--white);
   --subtle-foreground: var(--ink-3); /* the quietest text */
   --success: var(--jade-ink); /* money in */
 }
 
 @theme inline {
-  --color-white: #fff;
+  --color-white: var(--white);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -76,21 +77,59 @@
   --color-subtle-foreground: var(--subtle-foreground);
   --color-success: var(--success);
   --color-gold: var(--gold); /* brass */
+  --color-jade: var(--jade); /* a tile's back, money in */
   --color-lacquer: var(--lacquer); /* the red packet */
   --color-cream: var(--cream); /* writing on the red packet, and on jade */
   --color-gold-soft: var(--gold-soft);
   --color-gold-foreground: var(--gold-ink);
   --color-note: var(--note); /* the Guide's gold notes */
-  --color-note-deep: var(--note-deep);
   --color-note-foreground: var(--note-ink);
   --color-note-label: var(--note-label);
   --color-note-icon: var(--note-icon);
   --color-tile-edge: var(--tile-edge); /* the edge of a button shaped like a tile */
 
-  --font-display: var(--f-display);
-  --font-ui: var(--f-ui);
-  --font-zh: var(--f-zh);
-  --radius-panel: var(--r-lg);
-  --radius-card: var(--r-md);
+  --font-display: var(--font-family-display);
+  --font-ui: var(--font-family-ui);
+  --font-chinese: var(--font-family-chinese);
+
+  /* The type scale: every font size in the app is one of these steps, so the same job always looks the same (a title is a
+     title wherever it is). Each step brings its own line height, which short lines (titles) keep tight and running text
+     opens up, so nothing sets a line height of its own. */
+  --text-caption: var(--font-size-caption);
+  --text-caption--line-height: 1.35;
+  --text-small: var(--font-size-small);
+  --text-small--line-height: 1.45;
+  --text-body: var(--font-size-body);
+  --text-body--line-height: 1.55;
+  --text-label: var(--font-size-label);
+  --text-label--line-height: 1.4;
+  --text-lead: var(--font-size-lead);
+  --text-lead--line-height: 1.5;
+  --text-title: var(--font-size-title);
+  --text-title--line-height: 1.25;
+  --text-heading: var(--font-size-heading);
+  --text-heading--line-height: 1.2;
+
+  --radius-panel: var(--border-radius-lg);
+  --radius-panel-compact: var(--border-radius-lg-compact);
+  --radius-card: var(--border-radius-md);
+  --radius-box: var(--border-radius-sm); /* a note, a tip, or a chip with room in it */
+  --radius-chip: var(--border-radius-xs); /* a button or a badge */
   --shadow-surface: var(--shadow-panel);
+  /* Named shadows (shadow-raised, shadow-focus, ...): the values are in palette.css, built from the palette's colours */
+  --shadow-raised: var(--box-shadow-raised);
+  --shadow-lift: var(--box-shadow-lift);
+  --shadow-float: var(--box-shadow-float);
+  --shadow-header: var(--box-shadow-header);
+  --shadow-focus: var(--box-shadow-focus);
+  --shadow-tray: var(--box-shadow-tray);
+  --shadow-rack: var(--box-shadow-rack);
+  --shadow-seal: var(--box-shadow-seal);
+  --shadow-stamp: var(--box-shadow-stamp);
+  --shadow-go: var(--box-shadow-go);
+  --shadow-primary-ring: var(--box-shadow-primary-ring);
+  --shadow-gold-ring: var(--box-shadow-gold-ring);
+  --shadow-toggle-ring: var(--box-shadow-toggle-ring);
+  --shadow-knob: var(--box-shadow-knob);
+  --shadow-felt: var(--box-shadow-felt);
 }

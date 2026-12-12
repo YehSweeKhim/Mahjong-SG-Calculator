@@ -1,6 +1,6 @@
 // Reading a hand: every way to split its concealed tiles into sets and a pair.
 
-import { STANDARD_TILES, TILE_ORDER, tileInfo, type TileId } from '@/rules/tiles';
+import { STANDARD_TILES, suitedTile, TILE_ORDER, tileInfo, type TileId } from '@/rules/tiles';
 
 export interface Meld {
   kind: 'chi' | 'pong';
@@ -28,7 +28,7 @@ function countTiles(tiles: TileId[]): Counts {
 function above(id: TileId, step: number): TileId | undefined {
   const { suit, rank } = tileInfo(id);
   if (suit === 'honour' || rank + step > 9) return undefined;
-  return `${suit}-${rank + step}` as TileId;
+  return suitedTile(suit, rank + step);
 }
 
 /** Every way to split the counted tiles into sets, always taking the lowest tile left first. */

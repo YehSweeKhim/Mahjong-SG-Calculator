@@ -1,10 +1,10 @@
-import { WINDS, BONUS_TILES, bonusTileInfo, scoresForSeat, type BonusTileId, type Wind } from '@/rules';
-import { WithZh } from '@/components/display/WithZh';
+import { WINDS, BONUS_TILES, bonusTileInfo, scoresForSeat, type BonusTileId, type BonusTileInfo, type Wind } from '@/rules';
+import { WithChinese } from '@/components/WithChinese';
 import { Hint } from './Hint';
 import { Panel } from '@/components/layout/Panel';
-import { SwitchRow } from '@/components/controls/SwitchRow';
-import { Tile } from '@/components/tiles/Tile';
-import { TILE_GLOW, TileButton } from '@/components/tiles/TileButton';
+import { SwitchRow } from './SwitchRow';
+import { Tile } from '@/components/Tile';
+import { TILE_GLOW, TileButton } from './TileButton';
 import { cn } from '@/lib/utils';
 import type { BonusState } from './state/history';
 
@@ -27,61 +27,71 @@ interface Props {
  */
 export function BonusTiles({ bonus, seatWind, anYao, chasingPingHu, onToggle, onHeldAtStartChange, onRobbedFlowerChange }: Props) {
   const flowers = bonus.tiles.filter((id) => bonusTileInfo(id).kind === 'flower').length;
+  const flowerTiles = BONUS_TILES.filter((t) => t.kind === 'flower');
+  const animalTiles = BONUS_TILES.filter((t) => t.kind === 'animal');
+  const tile = ({ id, name, kind, chinese }: BonusTileInfo) => {
+    const held = bonus.tiles.includes(id);
+    const scores = scoresForSeat(id, seatWind);
+    return (
+      <div key={id} className="flex w-(--tile) flex-col items-center gap-1 max-tablet:w-[calc((100%-32px)/9)]">
+        <TileButton
+          className={cn(held && TILE_GLOW)}
+          aria-pressed={held}
+          aria-label={`${kind === 'flower' ? `${name} flower` : name}${scores ? ', scores for you' : ''}`}
+          onClick={(event) => {
+            onToggle(id, event.currentTarget);
+          }}
+        >
+          <Tile id={id} />
+          {scores && (
+            <span className="absolute top-0.5 left-0.5 size-2 rounded-full bg-gold shadow-[0_0_0_1.5px_var(--paper)]" aria-hidden="true" />
+          )}
+          {held && (
+            <span
+              className="absolute -top-1.25 -right-1.25 inline-flex size-[18px] items-center justify-center rounded-full bg-gold text-caption leading-none font-extrabold text-gold-foreground shadow-[0_0_0_2px_var(--paper)]"
+              aria-hidden="true"
+            >
+              ✓
+            </span>
+          )}
+        </TileButton>
+        {chinese && (
+          // The animal art has no words on it, so each animal is named in English and Chinese
+          <span
+            className="text-center text-[9.5px] leading-[1.15] font-semibold text-muted-foreground max-tablet:text-[8.5px]"
+            aria-hidden="true"
+          >
+            {name}
+            <span className="block text-[10.5px] font-medium">{chinese}</span>
+          </span>
+        )}
+      </div>
+    );
+  };
   return (
     <Panel
       title="Flowers & animals"
       className="@container"
       aside={
-        <span className="ml-auto inline-flex items-center gap-1.5 text-[12.5px] text-muted-foreground">
+        <span className="ml-auto inline-flex items-center gap-1.5 text-caption text-muted-foreground">
           <span className="size-2 rounded-full bg-gold" aria-hidden="true" />
           Scores for you
         </span>
       }
     >
       {/* Each tile is the width of one in Your hand and Add tiles (a ninth of the row on a phone); twelve tiles wrap onto a second row there */}
-      <div className="hand-sized flex flex-wrap gap-x-2.5 gap-y-1.5 pt-1 max-tablet:gap-x-1 max-tablet:gap-y-3 max-tablet:px-2.5">
-        {BONUS_TILES.map(({ id, name, kind, zh }) => {
-          const held = bonus.tiles.includes(id);
-          const scores = scoresForSeat(id, seatWind);
-          return (
-            <div key={id} className="flex w-(--tile) flex-col items-center gap-1 max-tablet:w-[calc((100%-32px)/9)]">
-              <TileButton
-                className={cn(held && TILE_GLOW)}
-                aria-pressed={held}
-                aria-label={`${kind === 'flower' ? `${name} flower` : name}${scores ? ', scores for you' : ''}`}
-                onClick={(event) => {
-                  onToggle(id, event.currentTarget);
-                }}
-              >
-                <Tile id={id} />
-                {scores && (
-                  <span
-                    className="absolute top-0.5 left-0.5 size-2 rounded-full bg-gold shadow-[0_0_0_1.5px_var(--paper)]"
-                    aria-hidden="true"
-                  />
-                )}
-                {held && (
-                  <span
-                    className="absolute -top-[5px] -right-[5px] inline-flex size-[18px] items-center justify-center rounded-full bg-gold text-[11px] leading-none font-extrabold text-gold-foreground shadow-[0_0_0_2px_var(--paper)]"
-                    aria-hidden="true"
-                  >
-                    ✓
-                  </span>
-                )}
-              </TileButton>
-              {zh && (
-                // The animal art has no words on it, so each animal is named in English and Chinese
-                <span
-                  className="text-center text-[9.5px] leading-[1.15] font-semibold text-muted-foreground max-tablet:text-[8.5px]"
-                  aria-hidden="true"
-                >
-                  {name}
-                  <span className="block text-[10.5px] font-medium">{zh}</span>
-                </span>
-              )}
-            </div>
-          );
-        })}
+      <div className="hand-tile-size flex flex-wrap gap-x-2.5 gap-y-1.5 pt-1 max-tablet:gap-y-3 max-tablet:px-2.5">
+        {/* On a phone the animals' names are wider than a tile, so they get a row of their own with room between them.
+            Wider up, the groups step aside (`contents`) and all twelve tiles wrap in one row, as before */}
+        <div
+          data-bonus-group="flowers"
+          className="contents max-tablet:flex max-tablet:w-full max-tablet:flex-wrap max-tablet:gap-x-1 max-tablet:gap-y-3"
+        >
+          {flowerTiles.map(tile)}
+        </div>
+        <div data-bonus-group="animals" className="contents max-tablet:flex max-tablet:w-full max-tablet:gap-x-3.5">
+          {animalTiles.map(tile)}
+        </div>
       </div>
       <div className="mt-3 flex flex-col gap-1.5">
         <Hint>
@@ -90,7 +100,7 @@ export function BonusTiles({ bonus, seatWind, anYao, chasingPingHu, onToggle, on
         </Hint>
         {chasingPingHu && bonus.tiles.length > 0 && (
           <Hint>
-            <WithZh>Any flower or animal drops Ping Hu (平胡) from 4 tai to 1</WithZh>
+            <WithChinese>Any flower or animal drops Ping Hu (平胡) from 4 tai to 1</WithChinese>
           </Hint>
         )}
       </div>
@@ -104,8 +114,8 @@ export function BonusTiles({ bonus, seatWind, anYao, chasingPingHu, onToggle, on
       )}
       {flowers === 7 && (
         <SwitchRow
-          label="I robbed the 8th flower"
-          description="Got 7 flowers and took the 8th from someone else? You win instantly"
+          label="I robbed the eighth flower"
+          description="Got 7 flowers and took the eighth from someone else? You win instantly"
           checked={bonus.robbedFlower}
           onChange={onRobbedFlowerChange}
         />

@@ -38,7 +38,7 @@ describe('Searching the Guide', () => {
     await search(user, 'flower');
 
     const found = cards();
-    expect(found.some((c) => c!.includes('Your Flower'))).toBe(true);
+    expect(found.some((c) => /^\+1 taiFlowers/.test(c!))).toBe(true);
     expect(found.some((c) => c!.includes('Eight Flowers'))).toBe(true);
     expect(found.some((c) => c!.includes('Pongpong'))).toBe(false);
   });
@@ -48,7 +48,12 @@ describe('Searching the Guide', () => {
 
     await search(user, '对对胡');
 
-    expect(cards()).toHaveLength(1);
+    // The hand itself, apart from the cards that only mention it
+    const named = within(screen.getByRole('group', { name: 'Matches' }))
+      .getAllByRole('button')
+      .filter((b) => b.dataset.slot === 'accordion-trigger');
+    expect(named).toHaveLength(1);
+    expect(named[0]).toHaveTextContent('Pongpong Hu');
     expect(cards()[0]).toContain('Pongpong Hu');
   });
 
@@ -63,9 +68,20 @@ describe('Searching the Guide', () => {
         .getAllByRole('button')
         .filter((b) => b.dataset.slot === 'accordion-trigger')
         .map((b) => b.textContent);
-      expect(named).toHaveLength(2);
+      // Smelly Ping Hu is part of the Ping Hu card now
+      expect(named).toHaveLength(1);
       expect(named[0]).toContain('Ping Hu');
-      expect(named[1]).toContain('Smelly Ping Hu');
+    },
+  );
+
+  it.each(['smelly', '臭平胡', 'Round Wind', 'Four Flowers of One Colour', 'All Four Animals', 'Robbed Flower'])(
+    'finds a card by the name of what it took in: “%s”',
+    async (typed) => {
+      const user = await openGuide();
+
+      await search(user, typed);
+
+      expect(within(screen.getByRole('group', { name: 'Matches' })).getAllByRole('button', { expanded: false }).length).toBeGreaterThan(0);
     },
   );
 
@@ -89,9 +105,11 @@ describe('Searching the Guide', () => {
   it('looks in How to play too', async () => {
     const user = await openGuide();
 
-    await search(user, 'table limit');
+    await search(user, 'tai limit');
 
-    expect(within(screen.getByRole('region', { name: 'How to play' })).getByText('The table limit')).toBeInTheDocument();
+    // the rule named for it comes first; Stakes, which only mentions it, is kept apart in its own group
+    const [named] = screen.getAllByRole('region', { name: 'How to play' });
+    expect(within(named!).getByText('The tai limit')).toBeInTheDocument();
   });
 
   it('says so when nothing matches, and can clear the words', async () => {

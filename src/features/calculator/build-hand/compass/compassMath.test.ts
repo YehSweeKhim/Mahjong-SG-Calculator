@@ -13,18 +13,18 @@ describe('angleFrom: where the pointer is around the dial, clockwise from the to
   });
 });
 
-describe('nearestWind: the seat the needle is pointing at (North at the top, East right, South bottom, West left)', () => {
+describe('nearestWind: the seat the needle is pointing at (laid out as at the table: East bottom, South right, West top, North left)', () => {
   it.each([
-    [0, 'north'],
-    [44, 'north'],
-    [46, 'east'],
-    [90, 'east'],
-    [180, 'south'],
-    [270, 'west'],
-    [316, 'north'],
-    [360, 'north'],
-    [-90, 'west'],
-    [450, 'east'],
+    [0, 'west'],
+    [44, 'west'],
+    [46, 'south'],
+    [90, 'south'],
+    [180, 'east'],
+    [270, 'north'],
+    [316, 'west'],
+    [360, 'west'],
+    [-90, 'north'],
+    [450, 'south'],
   ] as const)('%i degrees is %s', (degrees, wind) => {
     expect(nearestWind(degrees)).toBe(wind);
   });
@@ -32,18 +32,18 @@ describe('nearestWind: the seat the needle is pointing at (North at the top, Eas
 
 describe('turnTo: the needle goes the shortest way round', () => {
   it('turns a quarter forward or back, never three quarters', () => {
-    expect(turnTo(90, 'south')).toBe(180);
-    expect(turnTo(90, 'north')).toBe(0);
-    expect(turnTo(0, 'west')).toBe(-90);
-    expect(turnTo(270, 'north')).toBe(360);
+    expect(turnTo(90, 'east')).toBe(180);
+    expect(turnTo(90, 'west')).toBe(0);
+    expect(turnTo(0, 'north')).toBe(-90);
+    expect(turnTo(270, 'west')).toBe(360);
   });
 
   it('keeps counting round, so a second lap does not unwind', () => {
-    expect(turnTo(360, 'east')).toBe(450);
-    expect(turnTo(-90, 'south')).toBe(-180);
+    expect(turnTo(360, 'south')).toBe(450);
+    expect(turnTo(-90, 'east')).toBe(-180);
   });
 
   it('stays put when already there', () => {
-    expect(turnTo(450, 'east')).toBe(450);
+    expect(turnTo(450, 'south')).toBe(450);
   });
 });

@@ -6,7 +6,7 @@ import { createMemoryStorage } from '@/test/memoryStorage';
 import { addTiles, openQuickTai, openTableSettings } from '@/test/test-utils';
 
 /**
- * Text that holds English and Chinese together, with nothing lining them up: wrap it in <WithZh>. A dropdown's
+ * Text that holds English and Chinese together, with nothing lining them up: wrap it in <WithChinese>. A dropdown's
  * choices are left out, since they can't hold anything but plain text.
  */
 function unaligned(): string[] {

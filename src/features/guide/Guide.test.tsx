@@ -24,7 +24,7 @@ const wholeText = (label: string) => (_: string, element: Element | null) =>
 
 describe('The Guide', () => {
   /** The entries that are rows in Ways to win; the rest are read as text in How to play */
-  const ways = GUIDE_ENTRIES.filter((e) => e.category === 'winning' || e.category === 'bonus');
+  const ways = GUIDE_ENTRIES.filter((e) => e.category === 'winning' || e.category === 'bonus' || e.category === 'instant');
   const howToPlay = () => screen.getByRole('region', { name: 'How to play' });
   const section = (user: User, name: string) =>
     user.click(within(screen.getByRole('tablist', { name: 'Guide' })).getByRole('tab', { name }));
@@ -42,7 +42,7 @@ describe('The Guide', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Guide' })).toBeInTheDocument();
     expect(tabNames('Guide')).toEqual(['Ways to win', 'How to play']);
     expect(screen.getByRole('tab', { name: 'Ways to win' })).toHaveAttribute('aria-selected', 'true');
-    expect(tabNames('Show')).toEqual(['All', 'Winning hands', 'Bonus tai']);
+    expect(tabNames('Show')).toEqual(['All', 'Winning hands', 'Bonus tai', 'Paid instantly']);
     expect(screen.getByText('Tap a card for tips and to try it out.')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'How to play' })).not.toBeInTheDocument();
   });
@@ -59,9 +59,8 @@ describe('The Guide', () => {
   });
 
   it.each([
-    ['Your Flower', ['East 東 the 1s', 'West 西 the 3s'], 8],
+    ['Flowers', ['East 東 the 1s', 'West 西 the 3s', 'All four red', 'or all four blue'], 16],
     ['Animals', ['Cat 猫', 'Centipede 蜈蚣'], 4],
-    ['Four Flowers of One Colour', ['All four red', 'or all four blue'], 8],
     ['Dragon Pong', ['Red 中', 'or green 發', 'or white 白'], 9],
   ])('the %s card shows just the tiles it is about, named, not a whole hand', async (name, labels, tiles) => {
     const user = userEvent.setup();
@@ -79,7 +78,7 @@ describe('The Guide', () => {
   it.each([
     ['ping-hu', ['Two different tiles can win it', 'Only one tile can win it']],
     ['seven-pairs', ['Two different pairs', 'Four of one tile isn’t two pairs']],
-    ['hidden-treasure', ['The thrown tile makes your pair', 'The thrown tile makes a Pong']],
+    ['hidden-treasure', ['You draw the winning tile yourself', 'The winning tile is thrown, even for your pair']],
   ])('pictures the %s warning: what counts beside what does not', async (_, captions) => {
     const user = userEvent.setup();
     open();
@@ -93,19 +92,19 @@ describe('The Guide', () => {
     }
   });
 
-  it.each([
-    ['Open Table settings', 'Table settings'],
-    ['Set your tai limit', 'Table settings'],
-  ])('How to play: “%s” goes to %s', async (button, page) => {
-    const user = userEvent.setup();
-    open();
-    await openGuide(user);
-    await section(user, 'How to play');
+  it.each(['Open Table settings', 'Set your tai limit', 'Set your stakes', 'Set who pays'])(
+    'How to play: “%s” goes to Table settings',
+    async (button) => {
+      const user = userEvent.setup();
+      open();
+      await openGuide(user);
+      await section(user, 'How to play');
 
-    await user.click(within(howToPlay()).getByRole('button', { name: button }));
+      await user.click(within(howToPlay()).getByRole('button', { name: button }));
 
-    expect(screen.getByRole('heading', { level: 1, name: page })).toBeInTheDocument();
-  });
+      expect(screen.getByRole('heading', { level: 1, name: 'Table settings' })).toBeInTheDocument();
+    },
+  );
 
   it('How to play: instant payouts can be tried in Quick tai', async () => {
     const user = userEvent.setup();
@@ -132,7 +131,7 @@ describe('The Guide', () => {
     expect(warning(/^4 tai\s*Ping Hu\s*平胡/)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Stakes/ }));
-    await user.click(screen.getByRole('switch', { name: /Seven pairs/ }));
+    await user.click(screen.getByRole('switch', { name: /Seven Pairs/ }));
     await openGuide(user);
 
     expect(warning(/Seven Pairs/)).not.toBeInTheDocument();
@@ -175,6 +174,176 @@ describe('The Guide', () => {
     expect(text.querySelectorAll('img').length).toBeGreaterThan(20);
   });
 
+  it('How to play: draws who sits where, and which way the turns go', async () => {
+    const user = userEvent.setup();
+    open();
+    await openGuide(user);
+
+    await section(user, 'How to play');
+
+    const table = within(howToPlay()).getByRole('img', { name: /table/i });
+    expect(table).toHaveAccessibleName(
+      'The table from above: East, the dealer, with South on their right, West opposite and North on their left. East and West build walls 19 tiles long, South and North 18. Turns go anticlockwise.',
+    );
+    for (const seat of ['East', 'South', 'West', 'North']) expect(within(table).getByText(seat)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['what tiles there are', /There are 148 tiles/],
+    ['who sits where', /highest is East, the dealer/],
+    ['how long to build the wall', /tiles two high.*East and West make rows of 19, South and North rows of 18/],
+    ['which wall to draw from', /East rolls three dice/],
+    ['how to draw your tiles', /each player takes 4 tiles\. Do this three times, so everyone has 12.*one more tile, to make 13/],
+    ['who starts', /East takes one extra tile \(14\), then throws one away/],
+    ['which player’s wall the dice pick', /Count that many players anticlockwise, with East as 1/],
+    ['where in that wall to start', /That player counts the same number of stacks on their own wall, starting from the right/],
+    ['who takes tiles first', /East first, then the others anticlockwise/],
+    ['that the last tiles aren’t played', /about 15 tiles left, and nobody wins/],
+    ['that a Gang earns an extra tile', /After a Gang, take an extra tile from the back of the wall/],
+    ['that anyone’s discard can win it for you', /To winFrom anyone, if it’s the last tile you need, even to finish your pair/],
+    ['who gets a tile two players want', /winning comes first, then Pong 碰 or Gang 杠, then Chi 吃/],
+    ['that starting flowers are replaced too', /including any you were dealt/],
+    ['who pays for a discard', /everyone pays and the shooter pays more, or only the shooter pays/],
+    ['a tip for arranging your tiles', /Move your tiles around/],
+    ['that nothing changes when East wins', /If East wins: East deals again, and nothing changes/],
+    ['where the deal goes when East doesn’t win', /If someone else wins: the player on East’s right becomes the new East/],
+    ['when the round wind changes', /After all four players have been dealer, the round’s wind changes/],
+    ['that you can draw from the wall', /Draw from the wall/],
+    ['whose discard makes a Chi', /Chi 吃From the player on your left only/],
+    ['whose discard makes a Pong or Gang', /Pong 碰 or Gang 杠From anyone/],
+    ['what to do with a flower or animal', /face up in front of you, then take a replacement tile from the back of the wall/],
+    ['that a shown Pong can’t be made a Gang with a discard', /only turn it into a Gang with a fourth tile you draw yourself/],
+  ])('How to play: says %s', async (_, words) => {
+    const user = userEvent.setup();
+    open();
+    await openGuide(user);
+
+    await section(user, 'How to play');
+
+    expect(howToPlay()).toHaveTextContent(words);
+  });
+
+  it.each([
+    ['the tile you take for a Chi', 'You hold 3 and 4 Bamboo, and take a thrown 5 Bamboo'],
+    ['the tile that finishes your pair', 'You hold one East wind, and take a thrown East wind to win'],
+    ['the tile you take for a Pong', 'You hold two 8 Circles, and take a thrown 8 Circles'],
+  ])('How to play: pictures %s', async (_, picture) => {
+    const user = userEvent.setup();
+    open();
+    await openGuide(user);
+
+    await section(user, 'How to play');
+
+    expect(within(howToPlay()).getByRole('img', { name: picture })).toBeInTheDocument();
+  });
+
+  const line = (ruleId: string) => document.querySelector(`[data-rule-id="${ruleId}"]`) as HTMLElement;
+
+  it('How to play: gives every pointer, "Your goal" included, the same title, set apart from its text', async () => {
+    const user = userEvent.setup();
+    open();
+    await openGuide(user);
+
+    await section(user, 'How to play');
+
+    const titles = [...howToPlay().querySelectorAll('[data-pointer-title]')];
+    const pointers = GUIDE_ENTRIES.filter((e) => e.category === 'howToPlay' && !e.callout);
+    // one for each pointer, and the goal
+    expect(titles).toHaveLength(pointers.length + 1);
+    expect(titles[0]).toHaveTextContent('Your goal');
+    // a larger display title, and the text beneath it in the quieter colour
+    for (const title of titles) expect(title.className).toMatch(/font-display.*text-title/);
+    for (const e of pointers) {
+      const text = within(line(e.ruleId)).getByText(
+        (_, el) => el?.hasAttribute('data-pointer-text') === true && el.closest('[data-rule-id]') === line(e.ruleId),
+      );
+      expect(text.className, e.ruleId).toMatch(/text-muted-foreground/);
+    }
+  });
+
+  it('How to play: shows a Good to know under the few cards it adds something to, and no others', async () => {
+    const user = userEvent.setup();
+    open();
+    await openGuide(user);
+
+    await section(user, 'How to play');
+
+    const notes = [...howToPlay().querySelectorAll('[data-rule-id] [data-note]')].map((n) =>
+      n.closest('[data-rule-id]')!.getAttribute('data-rule-id'),
+    );
+    expect(notes).toEqual(['the-tiles', 'seats-and-turns', 'chicken-hand', 'max-tai']);
+    expect(within(line('the-tiles')).getByText(/The 1 Bamboo is drawn as a bird/)).toBeVisible();
+    expect(within(line('max-tai')).getByText(/Instant payouts are never capped/)).toBeVisible();
+    // what a button or See also already covers isn't said again
+    expect(howToPlay()).not.toHaveTextContent('Choose which one your table plays');
+    expect(howToPlay()).not.toHaveTextContent('Claiming a discard loses you');
+  });
+
+  it('How to play: puts both Gang tips in one box under Gangs, apart from the rule', async () => {
+    const user = userEvent.setup();
+    open();
+    await openGuide(user);
+
+    await section(user, 'How to play');
+
+    const tips = within(line('gangs')).getByRole('note');
+    expect(tips).toHaveTextContent(/concealed Gang.*pays you twice as much/);
+    expect(tips).toHaveTextContent(/6-6-6-6 and 7-8.*6-7-8/);
+  });
+
+  it('How to play: begins with the tip to agree the house rules', async () => {
+    const user = userEvent.setup();
+    open();
+    await openGuide(user);
+
+    await section(user, 'How to play');
+
+    const first = within(howToPlay()).getAllByRole('note')[0]!;
+    expect(first).toHaveTextContent(/Agree the stakes, tai limit and house rules.*saves arguments/);
+    expect(first.compareDocumentPosition(within(howToPlay()).getByText('Your goal'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('keeps the tip about counting flowers inside the Ping Hu card, shown once it is open', async () => {
+    const user = userEvent.setup();
+    open();
+    await openGuide(user);
+    const pingHu = row(/^4 tai\s*Ping Hu\s*平胡/);
+    const card = pingHu.closest('[data-slot="accordion-item"]') as HTMLElement;
+    expect(within(card).queryByRole('note')).not.toBeInTheDocument();
+
+    await user.click(pingHu);
+
+    expect(within(card).getByRole('note')).toHaveTextContent(/^Tip:.*how many flowers and animals are already out/);
+  });
+
+  it('How to play: takes the rules in the order a game goes', async () => {
+    const user = userEvent.setup();
+    open();
+    await openGuide(user);
+
+    await section(user, 'How to play');
+
+    const stages = within(howToPlay()).getAllByRole('heading', { level: 2 });
+    // icons, not numbers, so they aren't mistaken for the numbered steps inside
+    expect(stages.map((h) => h.textContent)).toEqual(['Before you start', 'On your turn', 'Winning', 'Next hand']);
+    expect([...howToPlay().querySelectorAll('[data-rule-id]')].map((el) => el.getAttribute('data-rule-id'))).toEqual([
+      'agree-house-rules',
+      'the-tiles',
+      'seats-and-turns',
+      'drawing-tiles',
+      'taking-tiles',
+      'drawing-bonus-tiles',
+      'gangs',
+      'hand-ends',
+      'chicken-hand',
+      'max-tai',
+      'table-stakes',
+      'who-pays',
+      'instant-payouts',
+      'next-dealer',
+    ]);
+  });
+
   it('says how to play in plain text, with nothing to tap open to read it', async () => {
     const user = userEvent.setup();
     open();
@@ -183,10 +352,9 @@ describe('The Guide', () => {
     await section(user, 'How to play');
 
     expect(howToPlay()).toHaveTextContent('4 sets and 1 pair');
-    for (const e of GUIDE_ENTRIES.filter((e) => e.category === 'howToPlay' || e.category === 'tips')) {
-      expect(within(howToPlay()).getByText(e.summary)).toBeVisible();
-    }
-    expect(within(howToPlay()).getByRole('heading', { level: 2, name: 'Tips' })).toBeInTheDocument();
+    // Chinese sits in spans of its own, so compare the words as one run of text
+    const read = howToPlay().textContent!.replace(/\s+/g, ' ');
+    for (const e of GUIDE_ENTRIES.filter((e) => e.category === 'howToPlay')) expect(read).toContain(e.summary.replace(/\s+/g, ' '));
     expect(rows()).toHaveLength(0);
   });
 
@@ -213,6 +381,162 @@ describe('The Guide', () => {
     expect(rows()).toHaveLength(ways.length);
   });
 
+  describe('See also', () => {
+    const seeAlso = (name: RegExp) => within(card(name)).getByRole('group', { name: 'See also' });
+    const card = (name: RegExp) => row(name).closest('[data-slot="accordion-item"]') as HTMLElement;
+
+    it('sits at the bottom of an opened card, with a button for each related card', async () => {
+      const user = userEvent.setup();
+      open();
+      await openGuide(user);
+
+      await user.click(row(/^1 tai\s*Dragon Pong/));
+
+      const links = within(seeAlso(/^1 tai\s*Dragon Pong/)).getAllByRole('button');
+      expect(links.map((b) => b.textContent)).toEqual(['Three Lesser Scholars→', 'Three Great Scholars→']);
+    });
+
+    it('opens the card it names, marked, in place of the one you were reading', async () => {
+      const user = userEvent.setup();
+      open();
+      await openGuide(user);
+      await user.click(row(/^1 tai\s*Dragon Pong/));
+
+      await user.click(within(seeAlso(/^1 tai\s*Dragon Pong/)).getByRole('button', { name: /Three Lesser Scholars/ }));
+
+      const lesser = card(/^2 tai\s*Three Lesser Scholars/);
+      expect(row(/^2 tai\s*Three Lesser Scholars/)).toHaveAttribute('aria-expanded', 'true');
+      expect(lesser).toHaveAttribute('data-highlighted', 'true');
+    });
+
+    it('takes a rule in How to play to the card that says what it pays, on the other tab', async () => {
+      const user = userEvent.setup();
+      open();
+      await openGuide(user);
+      await section(user, 'How to play');
+
+      await user.click(within(line('gangs')).getByRole('button', { name: /Gang/ }));
+
+      expect(screen.getByRole('tab', { name: 'Ways to win' })).toHaveAttribute('aria-selected', 'true');
+      expect(row(/instant payout\s*Gang\s*杠/)).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('the Instant payouts line in How to play points to the three cards instead of listing them again', async () => {
+      const user = userEvent.setup();
+      open();
+      await openGuide(user);
+
+      await section(user, 'How to play');
+
+      expect(howToPlay()).not.toHaveTextContent('• a Gang');
+      const links = within(within(line('instant-payouts')).getByRole('group', { name: 'See also' })).getAllByRole('button');
+      expect(links.map((b) => b.textContent)).toEqual(['Gang→', 'Animal Pairs→', 'Flower Pairs→']);
+    });
+  });
+
+  it('keeps Smelly Ping Hu inside the Ping Hu card, where a search for either name finds it', async () => {
+    const user = userEvent.setup();
+    open();
+    await openGuide(user);
+
+    expect(screen.queryByRole('button', { name: /^1 tai\s*Smelly Ping Hu/ })).not.toBeInTheDocument();
+    expect(row(/^4 tai\s*Ping Hu/).closest('[data-slot="accordion-item"]')).toHaveTextContent(/Smelly Ping Hu 臭平胡, worth only 1 tai/);
+  });
+
+  it('shows the Ping Hu hand again with a flower added, and says that is Smelly Ping Hu, 1 tai', async () => {
+    const user = userEvent.setup();
+    open();
+    await openGuide(user);
+    const card = row(/^4 tai\s*Ping Hu/).closest('[data-slot="accordion-item"]') as HTMLElement;
+
+    const [hand, withFlower] = within(card).getAllByRole('group', { name: 'Example tiles' });
+
+    expect(within(card).getByText(/The same hand with a flower is Smelly Ping Hu: 1 tai/)).toBeVisible();
+    // the same tiles, and one more: the flower
+    expect(withFlower!.querySelectorAll('img').length).toBe(hand!.querySelectorAll('img').length + 1);
+  });
+
+  it('labels every full example hand “Example hand”, once, above it, and leaves picture groups to their own captions', async () => {
+    const user = userEvent.setup();
+    open();
+    await openGuide(user);
+    const cards = screen.getAllByRole('button', { expanded: false }).filter((b) => b.closest('[data-slot="accordion-item"]'));
+
+    let withHand = 0;
+    for (const trigger of cards) {
+      const card = trigger.closest('[data-slot="accordion-item"]') as HTMLElement;
+      const hands = within(card).queryAllByRole('group', { name: 'Example tiles' });
+      const labels = within(card).queryAllByText('Example hand');
+      const name = trigger.textContent;
+
+      // no hand, no label; any hands, one label, and above the first
+      expect(labels.length, `${name}: one label for its hands`).toBe(hands.length ? 1 : 0);
+      if (hands.length) {
+        withHand += 1;
+        expect(
+          labels[0]!.compareDocumentPosition(hands[0]!) & Node.DOCUMENT_POSITION_FOLLOWING,
+          `${name}: label above the hand`,
+        ).toBeTruthy();
+      }
+    }
+    expect(withHand).toBeGreaterThan(10);
+  });
+
+  it('reads in order: what it is, then the hand that shows it, then what you must know', async () => {
+    const user = userEvent.setup();
+    open();
+    await openGuide(user);
+    const card = row(/^4 tai\s*Ping Hu/).closest('[data-slot="accordion-item"]') as HTMLElement;
+
+    const summary = within(card).getByText(/Make four Chis \(runs like 3-4-5\)/);
+    const [hand] = within(card).getAllByRole('group', { name: 'Example tiles' });
+    const important = within(card).getByText('Important:');
+
+    expect(summary.compareDocumentPosition(hand!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(hand!.compareDocumentPosition(important) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it.each([
+    [/^4 tai\s*Full Colour/, /all Pongs.*Pongpong Hu.*6 tai in total/i],
+    [/^2 tai\s*Half Colour/, /all Pongs.*Pongpong Hu.*4 tai in total/i],
+  ])('shows %s again as all Pongs, which adds Pongpong Hu', async (title, caption) => {
+    const user = userEvent.setup();
+    open();
+    await openGuide(user);
+    const card = row(title).closest('[data-slot="accordion-item"]') as HTMLElement;
+
+    const [hand, asPongs] = within(card).getAllByRole('group', { name: 'Example tiles' });
+
+    expect(within(card).getByText(caption)).toBeVisible();
+    // the same number of tiles: the hand is all Pongs now, not one tile longer
+    expect(asPongs!.querySelectorAll('img').length).toBe(hand!.querySelectorAll('img').length);
+  });
+
+  it('shows the pair of dragons that makes Four Great Blessings also All Honours', async () => {
+    const user = userEvent.setup();
+    open();
+    await openGuide(user);
+    const card = row(/^5 tai\s*Four Great Blessings/).closest('[data-slot="accordion-item"]') as HTMLElement;
+
+    expect(within(card).getByText(/With a pair of dragons: also All Honours/)).toBeVisible();
+  });
+
+  it('puts what pays you at once under Paid instantly, with the Gang first', async () => {
+    const user = userEvent.setup();
+    open();
+    await openGuide(user);
+
+    await filter(user, 'Paid instantly');
+
+    expect(rows().map((r) => r.textContent)).toEqual([
+      expect.stringMatching(/Gang\s*杠/),
+      // any of four numbers pays, so flower pairs come up more than animal pairs
+      expect.stringMatching(/Flower Pairs/),
+      expect.stringMatching(/Animal Pairs/),
+    ]);
+    expect(screen.queryByRole('button', { name: /Zi Mo/ })).not.toBeInTheDocument();
+  });
+
   it('puts Ping Hu under Winning hands and Zi Mo under Bonus tai', async () => {
     const user = userEvent.setup();
     open();
@@ -237,7 +561,7 @@ describe('The Guide', () => {
     expect(row(/^\+1 tai\s*Zi Mo\s*自摸/)).toBeInTheDocument();
   });
 
-  it('a tap expands a row to its summary and a Watch out tip, and another tap closes it', async () => {
+  it('a tap expands a row to how to get it and what is good to know, and another tap closes it', async () => {
     const user = userEvent.setup();
     open();
     await openGuide(user);
@@ -247,9 +571,10 @@ describe('The Guide', () => {
     await user.click(pingHu);
 
     expect(pingHu).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText(/Make four Chis \(runs like 3-4-5\) and a pair, with no flowers or animals/)).toBeVisible();
-    expect(screen.getByText(/If you get any flower or animal, it becomes Smelly Ping Hu/)).toBeVisible();
-    expect(screen.getByText('Watch out')).toBeVisible();
+    expect(screen.getByText(/Make four Chis \(runs like 3-4-5\) and a pair, and hold no flowers or animals/)).toBeVisible();
+    expect(screen.getByText('How to get it')).toBeVisible();
+    expect(screen.getByText('Good to know')).toBeVisible();
+    expect(screen.getByText(/Keep tiles that sit next to each other/)).toBeVisible();
 
     await user.click(pingHu);
     expect(pingHu).toHaveAttribute('aria-expanded', 'false');
@@ -260,12 +585,12 @@ describe('The Guide', () => {
     open();
     await openGuide(user);
 
-    expect(screen.getByText(/Make four Chis \(runs like 3-4-5\) and a pair, with no flowers or animals/)).toBeVisible();
-    expect(screen.queryByText('Watch out')).not.toBeInTheDocument();
+    expect(screen.getByText(/Make four Chis \(runs like 3-4-5\) and a pair, and hold no flowers or animals/)).toBeVisible();
+    expect(screen.queryByText('Good to know')).not.toBeInTheDocument();
 
     await user.click(row(/^4 tai\s*Ping Hu\s*平胡/));
 
-    expect(screen.getByText('Watch out')).toBeVisible();
+    expect(screen.getByText('Good to know')).toBeVisible();
   });
 
   it('opens and closes from anywhere on the card, not just its title', async () => {
@@ -275,10 +600,10 @@ describe('The Guide', () => {
     const pingHu = row(/^4 tai\s*Ping Hu\s*平胡/);
     const card = pingHu.closest('[data-slot="accordion-item"]') as HTMLElement;
 
-    await user.click(within(card).getByRole('group', { name: 'Example tiles' }));
+    await user.click(within(card).getAllByRole('group', { name: 'Example tiles' })[0]!);
     expect(pingHu).toHaveAttribute('aria-expanded', 'true');
 
-    await user.click(within(card).getByText(/Make four Chis \(runs like 3-4-5\) and a pair, with no flowers or animals/));
+    await user.click(within(card).getByText(/Make four Chis \(runs like 3-4-5\) and a pair, and hold no flowers or animals/));
     expect(pingHu).toHaveAttribute('aria-expanded', 'false');
 
     await user.click(card);
@@ -290,9 +615,9 @@ describe('The Guide', () => {
     open();
     await openGuide(user);
 
-    const example = within(row(/^4 tai\s*Ping Hu\s*平胡/).closest('[data-slot="accordion-item"]') as HTMLElement).getByRole('group', {
+    const example = within(row(/^4 tai\s*Ping Hu\s*平胡/).closest('[data-slot="accordion-item"]') as HTMLElement).getAllByRole('group', {
       name: 'Example tiles',
-    });
+    })[0]!;
 
     expect(example.querySelectorAll('img')).toHaveLength(14);
   });
@@ -323,9 +648,11 @@ describe('The Guide', () => {
 
     // nothing opened: these are read before anyone relies on the hand
     for (const id of ['ping-hu', 'seven-pairs', 'hidden-treasure']) {
-      expect(screen.getByText(guideEntry(id)!.mustKnow!)).toBeVisible();
+      // Chinese sits in spans of its own, so find the paragraph by all its words
+      const words = `Important: ${guideEntry(id)!.mustKnow!}`;
+      expect(screen.getByText((_, el) => el?.tagName === 'P' && el.textContent === words)).toBeVisible();
     }
-    expect(screen.queryByText('Watch out')).not.toBeInTheDocument();
+    expect(screen.queryByText('Good to know')).not.toBeInTheDocument();
   });
 
   it('keeps the hand you were building: the Guide is a visit, not a reset', async () => {
@@ -343,6 +670,7 @@ describe('The Guide', () => {
     render(
       <GuidePage
         focusRuleId="max-tai"
+        onOpenRule={() => {}}
         onLoad={() => {}}
         onOpenSettings={() => {}}
         onOpenQuickTai={() => {}}
@@ -353,6 +681,6 @@ describe('The Guide', () => {
     const marked = document.querySelectorAll('[data-highlighted]');
 
     expect(marked).toHaveLength(1);
-    expect(marked[0]).toHaveTextContent('The table limit');
+    expect(marked[0]).toHaveTextContent('The tai limit');
   });
 });

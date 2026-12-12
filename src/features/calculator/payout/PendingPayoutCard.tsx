@@ -1,10 +1,18 @@
-import { WithZh } from '@/components/display/WithZh';
+import { WithChinese } from '@/components/WithChinese';
 import { MOTION, target } from '@/lib/motionTargets';
-import type { ReactNode, Ref } from 'react';
-import { guideEntry, type InstantPayout, type Note } from '@/rules';
+import { useId, type ReactNode, type Ref } from 'react';
+import { ChevronIcon } from '@/components/icons';
+import { cn } from '@/lib/utils';
+import { type InstantPayout, type Note, type TableSettings, guideEntry } from '@/rules';
 import { EarnedPayouts } from './EarnedPayouts';
+import { PossibleWins } from './PossibleWins';
 
 interface Props {
+  /** The table's stakes and tai limit, for what the hand could win */
+  settings: TableSettings;
+  /** On a phone, whether that is open under the card */
+  receiptOpen: boolean;
+  onToggleReceipt: () => void;
   tilesToGo: number;
   /** Instant Payouts already earned, which are the player's whether or not the hand wins */
   instant: InstantPayout[];
@@ -25,9 +33,30 @@ interface Props {
 }
 
 /** The payout card while there is nothing to pay: how many tiles to go, or why the hand isn't a win. */
-export function PendingPayoutCard({ tilesToGo, instant, empty, winToggle, robbedGang, problem, notes = [], onOpenRule, cardRef }: Props) {
+export function PendingPayoutCard({
+  settings,
+  receiptOpen,
+  onToggleReceipt,
+  tilesToGo,
+  instant,
+  empty,
+  winToggle,
+  robbedGang,
+  problem,
+  notes = [],
+  onOpenRule,
+  cardRef,
+}: Props) {
+  const winsId = useId();
+  const coming = tilesToGo > 0;
   return (
-    <section className="payout-col pending" aria-label="Payout" ref={cardRef} data-pill-target="payout" {...target(MOTION.payout)}>
+    <section
+      className={cn('payout-column pending', coming && receiptOpen && 'receipt-open')}
+      aria-label="Payout"
+      ref={cardRef}
+      data-pill-target="payout"
+      {...target(MOTION.payout)}
+    >
       <div className="payout-card" {...target(MOTION.payoutCard)}>
         {tilesToGo > 0 ? (
           <>
@@ -41,15 +70,15 @@ export function PendingPayoutCard({ tilesToGo, instant, empty, winToggle, robbed
             {winToggle && <div className="payout-meta">{winToggle}</div>}
             <p className="payout-amount pending-amount">Not a win yet</p>
             <p className="payout-headline">
-              <WithZh>{problem ?? ''}</WithZh>
+              <WithChinese>{problem ?? ''}</WithChinese>
             </p>
             {robbedGang && <div className="mt-2.5">{robbedGang}</div>}
             {notes.map(({ text, ruleId }) => (
-              <p className="payout-sub" key={text}>
-                <WithZh>{text}</WithZh>{' '}
+              <p className="payout-subtext" key={text}>
+                <WithChinese>{text}</WithChinese>{' '}
                 <button
                   type="button"
-                  className="cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-white underline underline-offset-2"
+                  className="cursor-pointer border-0 bg-transparent p-0 text-small font-semibold text-white underline underline-offset-2"
                   aria-label={`See rule: ${guideEntry(ruleId)?.name ?? ruleId}`}
                   onClick={() => onOpenRule(ruleId)}
                 >
@@ -60,7 +89,14 @@ export function PendingPayoutCard({ tilesToGo, instant, empty, winToggle, robbed
           </>
         )}
         {instant.length > 0 && <EarnedPayouts instant={instant} />}
+        {coming && (
+          <button type="button" className="receipt-toggle" aria-expanded={receiptOpen} aria-controls={winsId} onClick={onToggleReceipt}>
+            {receiptOpen ? 'Hide what you could win' : 'See what you could win'}
+            <ChevronIcon />
+          </button>
+        )}
       </div>
+      {coming && <PossibleWins id={winsId} settings={settings} />}
     </section>
   );
 }

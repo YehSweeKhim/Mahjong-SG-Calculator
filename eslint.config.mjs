@@ -10,14 +10,13 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  // .scratch/ holds specs and notes, which don't ship
-  { ignores: ['dist', 'coverage', '.scratch'] },
+  { ignores: ['dist', 'coverage'] },
   {
     files: ['**/*.{ts,tsx}'],
     // ESLint's recommended rules, typescript-eslint's recommended rules, and React's own hooks rules
     extends: [js.configs.recommended, tseslint.configs.recommended, reactHooks.configs.flat.recommended],
   },
-  // Where imports may point (see docs/structure.md). ./ is for your own folder and its sub-folders;
+  // Where imports may point (see SPEC.md, Code map and architecture). ./ is for your own folder and its sub-folders;
   // anything outside it uses the @/ alias, never ../
   {
     files: ['src/**/*.{ts,tsx}'],

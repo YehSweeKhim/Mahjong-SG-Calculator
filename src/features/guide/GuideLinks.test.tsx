@@ -145,7 +145,7 @@ describe('Load in calculator', () => {
     const user = userEvent.setup();
     open();
 
-    await load(user, /^2 tai\s*Four Flowers of One Colour/);
+    await load(user, /^\+1 tai\s*Animals/);
 
     const bonus = screen.getByRole('region', { name: 'Flowers & animals' });
     expect(within(bonus).getAllByRole('button', { pressed: true })).toHaveLength(4);

@@ -1,6 +1,6 @@
-import { WithZh } from '@/components/display/WithZh';
-import { WIND_LABELS, WINDS, type BonusTileId, type TileId } from '@/rules';
-import { Tile } from '@/components/tiles/Tile';
+import { WithChinese } from '@/components/WithChinese';
+import { flowerTile, WIND_LABELS, windTile, WINDS, type BonusTileId, type TileId } from '@/rules';
+import { Tile } from '@/components/Tile';
 import { cn } from '@/lib/utils';
 import { GUIDE_TILE } from './guideTileSize';
 
@@ -12,7 +12,7 @@ interface Group {
 }
 
 /** Each wind's name with its character, and its tile */
-const WIND_TILES = WINDS.map((wind) => [`${WIND_LABELS[wind].name} ${WIND_LABELS[wind].zh}`, `wind-${wind}`] as const);
+const WIND_TILES = WINDS.map((wind) => [`${WIND_LABELS[wind].name} ${WIND_LABELS[wind].chinese}`, `wind-${wind}`] as const);
 
 const three = (tile: TileId): TileId[] => [tile, tile, tile];
 const two = (tile: TileId): TileId[] => [tile, tile];
@@ -34,30 +34,36 @@ const ILLUSTRATIONS: Record<string, Group[]> = {
   'men-qing': [],
   'robbing-the-gang': [
     { label: 'Their Pong 碰', tiles: three('circle-5') },
-    { label: 'The 4th tile, which you take', tiles: ['circle-5'] },
+    { label: 'The fourth tile, which you take', tiles: ['circle-5'] },
   ],
-  'seat-flower': WIND_TILES.map(([seat], i) => ({
-    label: `${seat}\nthe ${i + 1}s`,
-    tiles: [`flower-red-${i + 1}` as BonusTileId, `flower-blue-${i + 1}` as BonusTileId],
-  })),
+  'seat-flower': [
+    ...WIND_TILES.map(([seat], i) => ({
+      label: `${seat}\nthe ${i + 1}s`,
+      tiles: [flowerTile('red', i + 1), flowerTile('blue', i + 1)],
+    })),
+    { label: 'All four red', tiles: flowers('red') },
+    { label: 'or all four blue', tiles: flowers('blue') },
+  ],
   animal: [
     { label: 'Cat\n猫', tiles: ['animal-cat'] },
     { label: 'Rat\n鼠', tiles: ['animal-rat'] },
     { label: 'Rooster\n鸡', tiles: ['animal-rooster'] },
     { label: 'Centipede\n蜈蚣', tiles: ['animal-centipede'] },
   ],
-  'all-animals': [{ label: 'All four together', tiles: ANIMALS }],
-  'flower-set': [
-    { label: 'All four red', tiles: flowers('red') },
-    { label: 'or all four blue', tiles: flowers('blue') },
+  'animal-pair': [
+    { label: 'Cat 猫 and rat 鼠', tiles: ['animal-cat', 'animal-rat'] },
+    { label: 'Rooster 鸡 and centipede 蜈蚣', tiles: ['animal-rooster', 'animal-centipede'] },
+  ],
+  'flower-pair': [
+    { label: 'Both 1s, if you’re East: everyone pays you', tiles: ['flower-red-1', 'flower-blue-1'] },
+    { label: 'Both 2s, if you’re East: South pays you', tiles: ['flower-red-2', 'flower-blue-2'] },
   ],
   'dragon-pong': [
     { label: 'Red 中', tiles: three('dragon-red') },
     { label: 'or green 發', tiles: three('dragon-green') },
     { label: 'or white 白', tiles: three('dragon-white') },
   ],
-  'seat-wind': WIND_TILES.map(([seat, tile]) => ({ label: `If you’re ${seat}`, tiles: three(tile) })),
-  'round-wind': WIND_TILES.map(([round, tile]) => ({ label: `${round} round`, tiles: three(tile) })),
+  'seat-wind': WIND_TILES.map(([wind, tile]) => ({ label: wind, tiles: three(tile) })),
   'three-lesser-scholars': [
     { label: 'Pong 碰', tiles: three('dragon-red') },
     { label: 'Pong 碰', tiles: three('dragon-green') },
@@ -72,11 +78,14 @@ const ILLUSTRATIONS: Record<string, Group[]> = {
     ...WIND_TILES.slice(0, 3).map(([, tile]) => ({ label: 'Pong 碰', tiles: three(tile) })),
     { label: 'Pair 对', tiles: two('wind-north') },
   ],
-  'four-great-blessings': WIND_TILES.map(([, tile]) => ({ label: 'Pong 碰', tiles: three(tile) })),
-  'eight-flowers': [{ label: 'All eight flowers', tiles: [...flowers('red'), ...flowers('blue')] }],
-  'robbed-flower': [
-    { label: 'Your seven', tiles: [...flowers('red'), ...flowers('blue').slice(0, 3)] },
-    { label: 'The 8th, from another player', tiles: ['flower-blue-4'] },
+  'four-great-blessings': [
+    ...WIND_TILES.map(([, tile]) => ({ label: 'Pong 碰', tiles: three(tile) })),
+    { label: 'With a pair of dragons: also All Honours', tiles: two('dragon-red') },
+  ],
+  'eight-flowers': [
+    { label: 'All eight flowers', tiles: [...flowers('red'), ...flowers('blue')] },
+    { label: 'or your seven', tiles: [...flowers('red'), ...flowers('blue').slice(0, 3)] },
+    { label: 'and the eighth, from another player', tiles: ['flower-blue-4'] },
   ],
   goal: [
     { label: 'Chi 吃', tiles: ['bamboo-1', 'bamboo-2', 'bamboo-3'] },
@@ -91,6 +100,20 @@ const ILLUSTRATIONS: Record<string, Group[]> = {
     { label: 'Both flowers of one number', tiles: ['flower-red-2', 'flower-blue-2'] },
     { label: 'All four red flowers (or all four blue)', tiles: ['flower-red-1', 'flower-red-2', 'flower-red-3', 'flower-red-4'] },
   ],
+  'the-tiles': [
+    { label: 'Characters', tiles: ['char-1', 'char-5', 'char-9'] },
+    { label: 'Circles', tiles: ['circle-1', 'circle-5', 'circle-9'] },
+    { label: 'Bamboo', tiles: ['bamboo-1', 'bamboo-5', 'bamboo-9'] },
+    { label: 'Winds', tiles: WINDS.map(windTile) },
+    { label: 'Dragons', tiles: ['dragon-red', 'dragon-green', 'dragon-white'] },
+    { label: 'Flowers', tiles: flowers('red') },
+    { label: 'Animals', tiles: ANIMALS },
+  ],
+  'drawing-bonus-tiles': [{ label: 'Show it, then take another', tiles: ['flower-red-1', 'animal-cat'] }],
+  'gang-payout': [
+    { label: 'Gang 杠', tiles: ['circle-5', 'circle-5', 'circle-5', 'circle-5'] },
+    { label: 'Concealed Gang 暗杠', tiles: ['circle-5', 'circle-5', 'circle-5', 'circle-5'], faceDownEnds: true },
+  ],
   gangs: [
     { label: 'Gang 杠', tiles: ['circle-5', 'circle-5', 'circle-5', 'circle-5'] },
     { label: 'Concealed Gang 暗杠', tiles: ['circle-5', 'circle-5', 'circle-5', 'circle-5'], faceDownEnds: true },
@@ -98,7 +121,7 @@ const ILLUSTRATIONS: Record<string, Group[]> = {
 };
 
 /** Groups of real tiles, each named underneath, to show what a line of text means */
-export function TileKey({ id }: { id: string }) {
+export function LabelledTiles({ id }: { id: string }) {
   const groups = ILLUSTRATIONS[id];
   if (!groups?.length) return null;
   // One or two tiles are narrower than their names, so left to themselves the gaps follow the words. Four such
@@ -118,8 +141,8 @@ export function TileKey({ id }: { id: string }) {
             ))}
           </span>
           {/* Never wider than a long name needs, so the groups stay close to their tiles */}
-          <span className="max-w-[130px] text-center text-[12px] leading-[1.3] font-semibold whitespace-pre-line text-muted-foreground">
-            <WithZh>{label}</WithZh>
+          <span className="max-w-[130px] text-center text-caption leading-[1.3] font-semibold whitespace-pre-line text-muted-foreground">
+            <WithChinese>{label}</WithChinese>
           </span>
         </span>
       ))}
@@ -128,4 +151,4 @@ export function TileKey({ id }: { id: string }) {
 }
 
 /** Whether a rule has its own picture (even an empty one), so its card shouldn't draw a whole example hand */
-export const hasTileKey = (id: string) => id in ILLUSTRATIONS;
+export const hasLabelledTiles = (id: string) => id in ILLUSTRATIONS;

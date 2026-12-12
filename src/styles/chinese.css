@@ -12,11 +12,11 @@
 /* Chinese beside English is lined up by the middle. A Chinese character sits from 0.16em below the baseline to
    0.77em above it, so its middle is 0.30em up; an English capital's is 0.35em up. The 0.05em between them is all
    the lift it needs: lifting it to sit on the baseline left it floating above the English */
-.zh-level {
+.chinese-aligned {
   position: relative;
   top: -0.05em;
 }
 /* The Guide's card titles set 14px Chinese beside 17px English, whose middle is higher: 0.35 x 17 / 14 - 0.30 */
-.zh-level.zh-by-title {
+.chinese-aligned.chinese-beside-title {
   top: -0.12em;
 }

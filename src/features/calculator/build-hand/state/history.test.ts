@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { handReducer, INITIAL_HAND, playedHand, type HandAction, type HandState } from './history';
-import { GUIDE_ENTRIES, STANDARD_TILES, tilesFromCode, type BonusTileId, type DeclaredSet, type TileId } from '@/rules';
+import { STANDARD_TILES, tilesFromCode, type BonusTileId, type DeclaredSet, type TileId, GUIDE_ENTRIES } from '@/rules';
 
 const run = (actions: HandAction[], from: HandState = INITIAL_HAND) => actions.reduce(handReducer, from);
 const add = (index: number): HandAction => ({ type: 'add', id: STANDARD_TILES[index % STANDARD_TILES.length]!.id });

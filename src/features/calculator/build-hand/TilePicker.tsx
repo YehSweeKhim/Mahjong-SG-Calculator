@@ -11,16 +11,16 @@ import {
   capitalise,
   SUIT_NAMES,
 } from '@/rules';
-import { WithZh } from '@/components/display/WithZh';
+import { WithChinese } from '@/components/WithChinese';
 import { Panel } from '@/components/layout/Panel';
-import { Tile } from '@/components/tiles/Tile';
-import { TileButton } from '@/components/tiles/TileButton';
+import { Tile } from '@/components/Tile';
+import { TileButton } from './TileButton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { canAdd, canDeclare, copiesUsed, MAX_COPIES, type Rack } from './state/rack';
 import { Hint } from './Hint';
 import { handAdvice } from './handAdvice';
-import { setName } from './setNames';
+import { setName } from './setName';
 
 interface Props {
   rack: Rack;
@@ -38,23 +38,23 @@ interface Props {
   onDeclare: (set: DeclaredSet, source: HTMLElement) => void;
 }
 
-const ROWS: { suit: Suit; name: string; zh: string }[] = [
-  { suit: 'char', name: SUIT_NAMES.char, zh: '萬' },
-  { suit: 'circle', name: SUIT_NAMES.circle, zh: '筒' },
-  { suit: 'bamboo', name: `${SUIT_NAMES.bamboo}s`, zh: '索' },
-  { suit: 'honour', name: 'Winds & dragons', zh: '字' },
+const ROWS: { suit: Suit; name: string; chinese: string }[] = [
+  { suit: 'char', name: SUIT_NAMES.char, chinese: '萬' },
+  { suit: 'circle', name: SUIT_NAMES.circle, chinese: '筒' },
+  { suit: 'bamboo', name: `${SUIT_NAMES.bamboo}s`, chinese: '索' },
+  { suit: 'honour', name: 'Winds & dragons', chinese: '字' },
 ];
 
 type Mode = 'tile' | DeclaredSet['kind'];
 
 /** What a tap adds: a tile, or a set. The heading says which. */
 /** `short` is what a phone shows where the full name won't fit on the row */
-const MODES: { value: Mode; tab: string; short?: string; zh: string; heading: string }[] = [
-  { value: 'tile', tab: 'Tile', zh: '牌', heading: 'Add a Tile (牌)' },
-  { value: 'chi', tab: 'Chi', zh: '吃', heading: 'Add a Chi (吃)' },
-  { value: 'pong', tab: 'Pong', zh: '碰', heading: 'Add a Pong (碰)' },
-  { value: 'gang', tab: 'Gang', zh: '杠', heading: 'Add a Gang (杠)' },
-  { value: 'concealedGang', tab: 'Concealed Gang', short: 'Hidden', zh: '暗杠', heading: 'Add a Concealed Gang (暗杠)' },
+const MODES: { value: Mode; tab: string; short?: string; chinese: string; heading: string }[] = [
+  { value: 'tile', tab: 'Tile', chinese: '牌', heading: 'Add a Tile (牌)' },
+  { value: 'chi', tab: 'Chi', chinese: '吃', heading: 'Add a Chi (吃)' },
+  { value: 'pong', tab: 'Pong', chinese: '碰', heading: 'Add a Pong (碰)' },
+  { value: 'gang', tab: 'Gang', chinese: '杠', heading: 'Add a Gang (杠)' },
+  { value: 'concealedGang', tab: 'Concealed Gang', short: 'Hidden', chinese: '暗杠', heading: 'Add a Concealed Gang (暗杠)' },
 ];
 
 /** How many tiles a tap on a tile adds, shown while it is previewed: ×3 for a pong, ×4 for a gang */
@@ -95,15 +95,15 @@ export function TilePicker({ rack, sets, seatWind, roundWind, menQing, sevenPair
         <Tabs className="mt-2 w-full" value={mode} onValueChange={(value) => setMode(value as Mode)}>
           {/* Edge to edge, in line with the rows of tiles under it */}
           <TabsList aria-label="What to add" className="w-full justify-between">
-            {MODES.map(({ value, tab, short, zh }) => (
+            {MODES.map(({ value, tab, short, chinese }) => (
               <TabsTrigger
                 key={value}
                 value={value}
-                className="flex flex-auto items-center justify-center gap-1 px-2.5 py-1.5 text-[13px] max-phone:px-1.5 max-phone:text-[12px]"
+                className="flex flex-auto items-center justify-center gap-1 px-2.5 py-1.5 text-small max-phone:px-1.5 max-phone:text-caption"
               >
                 {/* The Chinese first, as each suit row has it. For the eye only, and dropped where there is no room */}
-                <span className="zh-level font-zh text-foreground max-[380px]:hidden" lang="zh" aria-hidden="true">
-                  {zh}
+                <span className="chinese-aligned font-chinese text-foreground max-[380px]:hidden" lang="zh" aria-hidden="true">
+                  {chinese}
                 </span>
                 {short ? (
                   <>
@@ -121,23 +121,23 @@ export function TilePicker({ rack, sets, seatWind, roundWind, menQing, sevenPair
         </Tabs>
       }
     >
-      {ROWS.map(({ suit, name, zh }) => (
+      {ROWS.map(({ suit, name, chinese }) => (
         <div
           className="grid grid-cols-[150px_minmax(0,1fr)] items-center gap-3.5 border-t border-border py-1.5 max-tablet:grid-cols-[minmax(0,1fr)] max-tablet:py-2"
           role="group"
           aria-label={name}
           key={suit}
         >
-          <span className="flex items-center gap-2 text-[13px] font-semibold text-muted-foreground max-tablet:hidden" aria-hidden="true">
-            <span className="inline-flex size-[26px] items-center justify-center rounded-[8px] bg-muted font-zh text-[14px] text-foreground shadow-[inset_0_0_0_1px_var(--line)]">
-              {zh}
+          <span className="flex items-center gap-2 text-small font-semibold text-muted-foreground max-tablet:hidden" aria-hidden="true">
+            <span className="inline-flex size-[26px] items-center justify-center rounded-chip bg-muted font-chinese text-body text-foreground shadow-[inset_0_0_0_1px_var(--line)]">
+              {chinese}
             </span>
             {name}
           </span>
           <div
             className={cn(
               // On a phone, inset like the rack's tray, so a ninth of the row is the same width in both
-              'hand-sized grid gap-1.5 max-tablet:grid-cols-[repeat(9,minmax(0,1fr))] max-tablet:gap-1 max-tablet:px-2.5',
+              'hand-tile-size grid gap-1.5 max-tablet:grid-cols-[repeat(9,minmax(0,1fr))] max-tablet:gap-1 max-tablet:px-2.5',
               suit === 'honour' ? 'grid-cols-[repeat(7,minmax(0,var(--tile)))]' : 'grid-cols-[repeat(9,minmax(0,var(--tile)))]',
             )}
           >
@@ -158,7 +158,7 @@ export function TilePicker({ rack, sets, seatWind, roundWind, menQing, sevenPair
                 <TileButton
                   key={t.id}
                   data-lifted={lifted.has(t.id) || undefined}
-                  className="data-[lifted=true]:-translate-y-[3px] data-[lifted=true]:[filter:drop-shadow(0_6px_6px_rgba(34,29,26,0.2))]"
+                  className="data-[lifted=true]:-translate-y-[3px] data-[lifted=true]:[filter:drop-shadow(var(--drop-shadow-tile-hover))]"
                   aria-label={label}
                   aria-describedby={keepers.has(t.id) ? reminderId : undefined}
                   disabled={!enabled}
@@ -178,7 +178,7 @@ export function TilePicker({ rack, sets, seatWind, roundWind, menQing, sevenPair
                   )}
                   {enabled && previewed === t.id && SET_SIZE[mode] && (
                     <span
-                      className="absolute -top-[7px] -right-[7px] h-[20px] min-w-[20px] rounded-full bg-gold px-1 text-center text-[11px] leading-[20px] font-extrabold text-gold-foreground shadow-[0_0_0_2px_var(--paper)]"
+                      className="absolute -top-1.75 -right-1.75 h-[20px] min-w-[20px] rounded-full bg-gold px-1 text-center text-caption leading-[20px] font-extrabold text-gold-foreground shadow-[0_0_0_2px_var(--paper)]"
                       aria-hidden="true"
                     >
                       {SET_SIZE[mode]}
@@ -196,21 +196,21 @@ export function TilePicker({ rack, sets, seatWind, roundWind, menQing, sevenPair
       <div className="-mb-2 grid border-t border-border pt-3 *:[grid-area:1/1]">
         <Hint className={cn(showing !== 'keep' && 'invisible')}>
           <span id={reminderId}>
-            <WithZh>{keepReminder(seatWind, roundWind)}</WithZh>
+            <WithChinese>{keepReminder(seatWind, roundWind)}</WithChinese>
           </span>
         </Hint>
         {advice && <Hint className={cn(showing !== 'advice' && 'invisible')}>{advice}</Hint>}
         {menQing && (
           <Hint className={cn(showing !== 'claim' && 'invisible')}>
-            <WithZh>Claiming a discard for this loses your Men Qing (门清) bonus of 1 tai</WithZh>
+            <WithChinese>Claiming a discard for this loses your Men Qing (门清) bonus of 1 tai</WithChinese>
           </Hint>
         )}
         <Hint className={cn(showing !== 'gang' && 'invisible')}>
-          <WithZh>
+          <WithChinese>
             {menQing
               ? 'Drew all four yourself? Use Concealed Gang: it pays double and keeps Men Qing (门清)'
               : 'Drew all four yourself? Use Concealed Gang: it pays double'}
-          </WithZh>
+          </WithChinese>
         </Hint>
       </div>
     </Panel>
@@ -219,7 +219,7 @@ export function TilePicker({ rack, sets, seatWind, roundWind, menQing, sevenPair
 
 /** What the marked tiles are worth in threes. Your seat's wind counts twice when it is the round's too */
 function keepReminder(seatWind: Wind, roundWind: Wind): string {
-  const wind = (w: Wind) => `${WIND_LABELS[w].name} ${WIND_LABELS[w].zh}`;
+  const wind = (w: Wind) => `${WIND_LABELS[w].name} ${WIND_LABELS[w].chinese}`;
   return seatWind === roundWind
     ? `Marked tiles score if you get three: ${wind(seatWind)} gives 2 tai, a dragon 1 tai`
     : `Marked tiles score if you get three: 1 tai for ${wind(seatWind)} (your seat), ${wind(roundWind)} (the round) or a dragon`;

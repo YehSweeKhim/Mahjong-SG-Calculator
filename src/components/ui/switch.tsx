@@ -12,7 +12,7 @@ function Switch({ className, size = 'default', ...props }: SwitchPrimitive.Root.
       data-slot="switch"
       data-size={size}
       className={cn(
-        'peer group/switch relative inline-flex shrink-0 items-center rounded-full border-0 p-[3px] transition-colors duration-200 ease-(--ease) outline-none',
+        'peer group/switch relative inline-flex shrink-0 items-center rounded-full border-0 p-0.75 transition-colors duration-200 ease-(--ease) outline-none',
         'data-[size=default]:h-[26px] data-[size=default]:w-11 data-[size=sm]:h-[22px] data-[size=sm]:w-9',
         'data-checked:bg-primary data-unchecked:bg-input',
         'focus-visible:outline-[2.5px] focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline-solid',
@@ -24,7 +24,7 @@ function Switch({ className, size = 'default', ...props }: SwitchPrimitive.Root.
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
         className={cn(
-          'pointer-events-none block rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.2)] transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
+          'pointer-events-none block rounded-full bg-white shadow-knob transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
           'group-data-[size=default]/switch:size-5 group-data-[size=default]/switch:data-checked:translate-x-[18px]',
           'group-data-[size=sm]/switch:size-4 group-data-[size=sm]/switch:data-checked:translate-x-[14px]',
           'data-unchecked:translate-x-0',

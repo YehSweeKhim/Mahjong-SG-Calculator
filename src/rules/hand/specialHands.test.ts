@@ -58,21 +58,40 @@ const tai = (result: ReturnType<typeof evaluate>) => (result.status === 'win' ? 
 describe('Seven Pairs', () => {
   const SEVEN = '11m 33m 55p 77p 99s 22s EE';
 
-  it('scores 2 tai, fully concealed', () => {
-    const result = evaluate(SEVEN);
+  const SELF = { winMethod: 'selfDraw' } as const;
 
-    expect(lines(result)).toEqual(['Seven Pairs 2']);
+  it('scores 2 tai, fully concealed, with Zi Mo and Men Qing as every tile is drawn', () => {
+    const result = evaluate(SEVEN, SELF);
+
+    expect(lines(result)).toEqual(['Seven Pairs 2', 'Zi Mo (自摸) 1', 'Men Qing (门清) 1']);
     expect(result.status === 'win' && result.reading).toBeNull();
   });
 
-  it('adds Zi Mo and Men Qing on a self-draw', () => {
-    expect(lines(evaluate(SEVEN, { winMethod: 'selfDraw' }))).toEqual(['Seven Pairs 2', 'Zi Mo (自摸) 1', 'Men Qing (门清) 1']);
+  // The TheSmartLocal chart: "you MUST draw every tile yourself", so not even the winning tile can be a discard
+  it('is not a win on a discard, and says every tile must be drawn', () => {
+    const result = evaluate(SEVEN);
+
+    expect(result).toMatchObject({
+      status: 'notAWin',
+      message: 'You have seven pairs, but Seven Pairs needs every tile drawn yourself, so it can’t win on a discard.',
+      notes: [{ ruleId: 'seven-pairs' }],
+    });
   });
 
   it('adds a one-suit colour on top', () => {
     // pairs that can't also be read as runs, or the four-chi reading would score higher
-    expect(lines(evaluate('11m 44m 77m 22m 55m 88m 99m'))).toEqual(['Seven Pairs 2', 'Full Colour 4']);
-    expect(lines(evaluate('11m 33m 55m 77m 99m EE SS'))).toEqual(['Seven Pairs 2', 'Half Colour 2']);
+    expect(lines(evaluate('11m 44m 77m 22m 55m 88m 99m', SELF))).toEqual([
+      'Seven Pairs 2',
+      'Full Colour 4',
+      'Zi Mo (自摸) 1',
+      'Men Qing (门清) 1',
+    ]);
+    expect(lines(evaluate('11m 33m 55m 77m 99m EE SS', SELF))).toEqual([
+      'Seven Pairs 2',
+      'Half Colour 2',
+      'Zi Mo (自摸) 1',
+      'Men Qing (门清) 1',
+    ]);
   });
 
   it('needs seven different pairs: four of a tile is not two pairs', () => {
@@ -80,11 +99,11 @@ describe('Seven Pairs', () => {
   });
 
   it('is a house rule: when it is off the hand is not a win, and a note points to Table settings', () => {
-    const result = evaluate(SEVEN, { houseRules: { sevenPairs: false } });
+    const result = evaluate(SEVEN, { ...SELF, houseRules: { sevenPairs: false } });
 
     expect(result).toMatchObject({
       status: 'notAWin',
-      notes: [{ text: 'Seven pairs is switched off at this table. Turn it on in Table settings to score it.', ruleId: 'seven-pairs' }],
+      notes: [{ text: 'Seven Pairs is switched off at this table. Turn it on in Table settings to score it.', ruleId: 'seven-pairs' }],
     });
   });
 
@@ -163,6 +182,52 @@ describe('Four Great Blessings and Four Lesser Blessings', () => {
   });
 });
 
+describe('Paid as a self-draw, whichever way it was won', () => {
+  const FLOWERS = [
+    'flower-red-1',
+    'flower-red-2',
+    'flower-red-3',
+    'flower-red-4',
+    'flower-blue-1',
+    'flower-blue-2',
+    'flower-blue-3',
+    'flower-blue-4',
+  ] as const;
+  const payers = (result: ReturnType<typeof evaluate>) =>
+    result.status === 'win' ? [result.payout.settlement, result.payout.payers.map((p) => [p.role, p.players])] : [];
+
+  // singaporemahjong.com and singaporemahjongrules.com: Thirteen Wonders is scored as if the player drew the winning tile
+  it('Thirteen Wonders won on a discard: all three pay, as on a self-draw, and a note says so', () => {
+    const result = evaluate('119m 19p 19s ESWNCFP');
+
+    expect(payers(result)).toEqual(['selfDraw', [['eachOpponent', 3]]]);
+    expect(result.status === 'win' && result.notes).toEqual([
+      { text: 'Thirteen Wonders is paid as if you drew the winning tile yourself, even on a discard.', ruleId: 'thirteen-wonders' },
+    ]);
+  });
+
+  it('Thirteen Wonders won by self-draw says nothing more, and pays the same', () => {
+    const result = evaluate('119m 19p 19s ESWNCFP', { winMethod: 'selfDraw' });
+
+    expect(payers(result)).toEqual(['selfDraw', [['eachOpponent', 3]]]);
+    expect(result.status === 'win' && result.notes).toBeUndefined();
+  });
+
+  // the singaporemahjong rules doc: all eight flowers "ends as a zi-mo win"
+  it.each(['discard', 'selfDraw'] as const)('Eight Flowers pays as a self-draw, with the win method set to %s', (winMethod) => {
+    const result = evaluateHand(
+      { tiles: [], winMethod, seatWind: 'west', roundWind: 'east', bonus: { tiles: [...FLOWERS] } },
+      { ...DEFAULT_TABLE_SETTINGS },
+    );
+
+    expect(payers(result)).toEqual(['selfDraw', [['eachOpponent', 3]]]);
+  });
+
+  it('an ordinary hand still pays by how it was won', () => {
+    expect(payers(evaluate('123m 456p 789s EE CCC'))[0]).toBe('everyonePays');
+  });
+});
+
 describe('the Max tai hands', () => {
   it('Hidden Treasure: four concealed Pongs, self-drawn, scores the Max tai', () => {
     const result = evaluate('111m 222p 333s 444m 55p', { winMethod: 'selfDraw', maxTai: 8 });
@@ -171,9 +236,10 @@ describe('the Max tai hands', () => {
     expect(tai(result)).toEqual([8, 8]);
   });
 
-  it('Hidden Treasure on a discard needs the winning tile to be the pair, or the last Pong is exposed', () => {
-    expect(lines(evaluate('111m 222p 333s 444m 55p'))).toEqual(['Hidden Treasure 5']); // the 5 makes the pair
-    expect(lines(evaluate('111m 222p 333s 55p 444m'))).not.toContain('Hidden Treasure 5'); // the last 4 makes a pong
+  // singaporemahjongclub.com: "four concealed pongs completed by self-draw"; Seedly: "Four Concealed Pongs (self-drawn)"
+  it('Hidden Treasure must be self-drawn: on a discard it is an ordinary hand, even when the tile makes the pair', () => {
+    expect(lines(evaluate('111m 222p 333s 444m 55p'))).toEqual(['Pongpong Hu (对对胡) 2']);
+    expect(lines(evaluate('111m 222p 333s 55p 444m'))).not.toContain('Hidden Treasure 5');
   });
 
   it('Hidden Treasure counts a concealed Gang as a concealed Pong, and an exposed Pong or Gang does not', () => {

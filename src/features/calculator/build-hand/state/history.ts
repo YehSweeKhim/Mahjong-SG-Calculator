@@ -4,9 +4,9 @@ import {
   tilesFromCode,
   type BonusTileId,
   type DeclaredSet,
-  type GuideExample,
   type TileId,
   type Wind,
+  type GuideExample,
 } from '@/rules';
 import { groupTiles, placeTile, shownGroups, type Arranged } from './arrangement';
 import { addTile, canDeclare, EMPTY_RACK, handCapacity, removeTileAt, setWinningTile, type Rack } from './rack';

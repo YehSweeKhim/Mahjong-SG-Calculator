@@ -5,11 +5,11 @@ import {
   evaluateHand,
   INSTANT_KINDS,
   NO_INSTANT_PAYOUTS,
-  type GuideExample,
   type InstantCounts,
   type Wind,
   type WinMethod,
   totalCollected,
+  type GuideExample,
 } from '@/rules';
 import type { DeviceSettings } from '@/lib/deviceSettings';
 import { formatMoney } from '@/lib/money';

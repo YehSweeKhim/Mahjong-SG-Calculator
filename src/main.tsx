@@ -10,7 +10,7 @@ import '@fontsource/figtree/800.css';
 import './styles/theme.css';
 import './styles/app.css';
 import { App } from './App';
-import { ErrorBoundary } from '@/components/crash/ErrorBoundary';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { createLocalStorageAdapter } from '@/lib/deviceSettings';
 
 // A refresh starts at the top of the page, where the hand's controls are, not wherever you had scrolled to

@@ -74,13 +74,25 @@ describe('Seven Pairs on screen', () => {
   it('scores 2 tai when the table plays it', async () => {
     const user = userEvent.setup();
     open();
-    await turn(user, /Seven pairs/);
+    await turn(user, /Seven Pairs/);
+
+    await addTiles(user, SEVEN_PAIRS);
+    await user.click(screen.getByRole('radio', { name: /Self-draw/ }));
+
+    // every tile is drawn yourself: 2 tai for the pairs, plus Zi Mo and Men Qing, 4 tai at 50¢ / $1
+    expect(payoutAmount()).toBe('$24.00');
+    expect(scoredLines(4)).toEqual(['Seven Pairs+2 tai', 'Zi Mo (自摸)+1 tai', 'Men Qing (门清)+1 tai']);
+  });
+
+  it('is not a win on a discard, and the payout card says why', async () => {
+    const user = userEvent.setup();
+    open();
+    await turn(user, /Seven Pairs/);
 
     await addTiles(user, SEVEN_PAIRS);
 
-    // 2 tai at 50¢ / $1
-    expect(payoutAmount()).toBe('$4.00');
-    expect(scoredLines(2)).toEqual(['Seven Pairs+2 tai']);
+    expect(queryPayoutAmount()).not.toBeInTheDocument();
+    expect(within(payoutRegion()).getByText(/Seven Pairs needs every tile drawn yourself/)).toBeInTheDocument();
   });
 
   it('is not a win at a table that does not play it, as by default, and a note points to Table settings', async () => {
@@ -91,7 +103,7 @@ describe('Seven Pairs on screen', () => {
 
     expect(queryPayoutAmount()).not.toBeInTheDocument();
     expect(
-      within(payoutRegion()).getByText('Seven pairs is switched off at this table. Turn it on in Table settings to score it.'),
+      within(payoutRegion()).getByText('Seven Pairs is switched off at this table. Turn it on in Table settings to score it.'),
     ).toBeInTheDocument();
   });
 });
@@ -105,7 +117,21 @@ describe('The big hands on screen', () => {
 
     expect(within(payoutRegion()).getByText('5 tai')).toBeInTheDocument();
     expect(within(payoutRegion()).getByText('capped from 13')).toBeInTheDocument();
+    // paid as a self-draw even on a discard: 5 tai is $16 from each of the three
+    expect(payoutAmount()).toBe('$48.00');
+  });
+
+  it('Three Great Scholars wins the moment the third dragon is declared, with no other tiles', async () => {
+    const user = userEvent.setup();
+    open();
+    await declare(user, 'Pong', 'Red dragon');
+    await declare(user, 'Pong', 'Green dragon');
+    expect(queryPayoutAmount()).not.toBeInTheDocument();
+
+    await declare(user, 'Pong', 'White dragon');
+
     expect(payoutAmount()).toBe('$32.00');
+    expect(scoredLines(5)).toEqual(['Three Great Scholars+5 tai']);
   });
 
   it('Four Great Blessings wins the moment the fourth wind is declared, with no other tiles', async () => {
@@ -130,9 +156,9 @@ describe('The big hands on screen', () => {
 
     await addTiles(user, ['5 Circles', '5 Circles']);
 
-    // $32 for 5 tai, plus four exposed gangs at $1.50 each
+    // $32 for 5 tai, plus four exposed gangs at $3 each
     expect(scoredLines(5)).toEqual(['Eighteen Arhats+5 tai']);
-    expect(payoutAmount()).toBe('$38.00');
+    expect(payoutAmount()).toBe('$44.00');
   });
 });
 

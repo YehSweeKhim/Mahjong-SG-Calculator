@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BONUS_TILES,
+  flowerTile,
   bonusInstantPayouts,
   DEFAULT_HOUSE_RULES,
   DEFAULT_TABLE_SETTINGS,
@@ -111,10 +112,6 @@ describe('bonusInstantPayouts at the default 50¢ / $1 stakes (2x is $1.00)', ()
     ]);
   });
 
-  it('pays all four animals as two pairs', () => {
-    expect(payouts(ANIMALS).map((p) => p.kind)).toEqual(['catRat', 'roosterCentipede']);
-  });
-
   it('two flowers of your own number: 2x from everyone', () => {
     expect(payouts(['flower-red-2', 'flower-blue-2'], 'south')).toEqual([
       {
@@ -141,14 +138,14 @@ describe('bonusInstantPayouts at the default 50¢ / $1 stakes (2x is $1.00)', ()
     ]);
   });
 
-  it('a one-colour set of four flowers: 2x from everyone', () => {
+  it('a one-colour set of four flowers: 4x from everyone, twice a pair', () => {
     expect(payouts(RED).find((p) => p.kind === 'flowerSet')).toEqual({
       kind: 'flowerSet',
       colour: 'red',
       count: 1,
-      totalCents: 300,
+      totalCents: 600,
       doubled: false,
-      payers: [{ role: 'eachOpponent', players: 3, centsEach: 100 }],
+      payers: [{ role: 'eachOpponent', players: 3, centsEach: 200 }],
     });
   });
 
@@ -156,11 +153,18 @@ describe('bonusInstantPayouts at the default 50¢ / $1 stakes (2x is $1.00)', ()
     // red set plus blue 1 as East: the set, and the pair of 1s from everyone
     expect(payouts([...RED, 'flower-blue-1'], 'east').map((p) => [p.kind, p.totalCents])).toEqual([
       ['flowerPair', 300],
-      ['flowerSet', 300],
+      ['flowerSet', 600],
     ]);
   });
 
-  it('lists payouts in a steady order: animal pairs, flower pairs by number, then flower sets', () => {
+  it('all four animals are paid as the two pairs they make: 2 and 2, which is the 4 the Singapore sites list for all four', () => {
+    expect(payouts(ANIMALS, 'south').map((p) => [p.kind, p.totalCents])).toEqual([
+      ['catRat', 300],
+      ['roosterCentipede', 300],
+    ]);
+  });
+
+  it('lists payouts in a steady order: animal pairs, flower pairs by number, then the sets', () => {
     const kinds = payouts([...ANIMALS, ...RED, ...BLUE], 'south').map((p) => p.kind);
     expect(kinds).toEqual(['catRat', 'roosterCentipede', 'flowerPair', 'flowerPair', 'flowerPair', 'flowerPair', 'flowerSet', 'flowerSet']);
   });
@@ -181,6 +185,13 @@ describe('bonusInstantPayouts at the default 50¢ / $1 stakes (2x is $1.00)', ()
       expect(pair).toMatchObject({ doubled: true, totalCents: 200 });
     });
 
+    it('doubles pairs only: a set of four flowers is paid as usual', () => {
+      const all = payouts([...ANIMALS, ...RED], 'south', withRules({ anYaoDouble: true }), true);
+
+      expect(all.find((p) => p.kind === 'flowerSet')).toMatchObject({ doubled: false, totalCents: 600 });
+      expect(all.find((p) => p.kind === 'catRat')).toMatchObject({ doubled: true, totalCents: 600 });
+    });
+
     it('does not double when the hand was not held at the start', () => {
       expect(payouts(['animal-cat', 'animal-rat'], 'south', withRules({ anYaoDouble: true }), false)[0]).toMatchObject({
         doubled: false,
@@ -194,5 +205,17 @@ describe('bonusInstantPayouts at the default 50¢ / $1 stakes (2x is $1.00)', ()
         totalCents: 300,
       });
     });
+  });
+});
+
+describe('Building a flower id from a colour and a number', () => {
+  it('makes the flower', () => {
+    expect(flowerTile('red', 1)).toBe('flower-red-1');
+    expect(flowerTile('blue', 4)).toBe('flower-blue-4');
+  });
+
+  it('refuses a number no flower has', () => {
+    expect(() => flowerTile('red', 5)).toThrow(/flower-red-5/);
+    expect(() => flowerTile('blue', 0)).toThrow(/flower-blue-0/);
   });
 });

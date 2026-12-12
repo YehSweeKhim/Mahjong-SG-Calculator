@@ -1,6 +1,6 @@
-import { WithZh } from '@/components/display/WithZh';
+import { WithChinese } from '@/components/WithChinese';
 import type { TileId } from '@/rules';
-import { Tile } from '@/components/tiles/Tile';
+import { Tile } from '@/components/Tile';
 import { cn } from '@/lib/utils';
 import { GUIDE_TILE } from './guideTileSize';
 
@@ -54,24 +54,24 @@ const CASES: Record<string, Case[]> = {
   'hidden-treasure': [
     {
       counts: true,
-      title: 'The thrown tile makes your pair',
+      title: 'You draw the winning tile yourself',
       parts: [
         { label: 'You have', tiles: ['circle-5'] },
         '+',
-        { label: 'Thrown', tiles: ['circle-5'] },
+        { label: 'You draw', tiles: ['circle-5'] },
         '=',
         { label: 'A pair', tiles: ['circle-5', 'circle-5'] },
       ],
     },
     {
       counts: false,
-      title: 'The thrown tile makes a Pong',
+      title: 'The winning tile is thrown, even for your pair',
       parts: [
-        { label: 'You have', tiles: ['circle-5', 'circle-5'] },
+        { label: 'You have', tiles: ['circle-5'] },
         '+',
         { label: 'Thrown', tiles: ['circle-5'] },
         '=',
-        { label: 'A Pong 碰', tiles: ['circle-5', 'circle-5', 'circle-5'] },
+        { label: 'A pair', tiles: ['circle-5', 'circle-5'] },
       ],
     },
   ],
@@ -82,13 +82,13 @@ export function MustKnowPicture({ id }: { id: string }) {
   if (!cases) return null;
   return (
     // Under the words, in line with them (past the icon): each case on a white card of its own
-    <div className="mt-2.5 ml-[26px] flex flex-wrap gap-2 max-phone:ml-0">
+    <div className="mt-2.5 ml-6.5 flex flex-wrap gap-2 max-phone:ml-0">
       {cases.map(({ counts, title, parts }) => (
-        <figure className="m-0 flex min-w-0 flex-col gap-2 rounded-[10px] bg-card px-3 py-2.5 max-phone:w-full" key={title}>
-          <figcaption className="flex items-center gap-1.5 text-[12.5px] leading-[1.35] text-foreground">
+        <figure className="m-0 flex min-w-0 flex-col gap-2 rounded-box bg-card px-3 py-2.5 max-phone:w-full" key={title}>
+          <figcaption className="flex items-center gap-1.5 text-caption leading-[1.35] text-foreground">
             <span
               className={cn(
-                'inline-flex size-[18px] shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold text-white',
+                'inline-flex size-[18px] shrink-0 items-center justify-center rounded-full text-caption font-extrabold text-white',
                 counts ? 'bg-success' : 'bg-primary',
               )}
               aria-hidden="true"
@@ -104,7 +104,7 @@ export function MustKnowPicture({ id }: { id: string }) {
             {parts.map((part, i) =>
               typeof part === 'string' ? (
                 // Level with the middle of the tiles, not of the tiles and their label
-                <span className="flex h-10 items-center text-[14px] font-extrabold text-muted-foreground" key={i}>
+                <span className="flex h-10 items-center text-body font-extrabold text-muted-foreground" key={i}>
                   {part}
                 </span>
               ) : (
@@ -116,8 +116,8 @@ export function MustKnowPicture({ id }: { id: string }) {
                       </span>
                     ))}
                   </span>
-                  <span className="max-w-[90px] text-center text-[11.5px] leading-[1.25] font-semibold text-muted-foreground">
-                    <WithZh>{part.label}</WithZh>
+                  <span className="max-w-[90px] text-center text-caption leading-[1.25] font-semibold text-muted-foreground">
+                    <WithChinese>{part.label}</WithChinese>
                   </span>
                 </span>
               ),

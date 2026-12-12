@@ -161,11 +161,15 @@ export function foldSection(change: () => void, selector: string, opening: boole
   }
   const el = document.querySelector(selector);
   if (!el) return change();
+  // Said now, not once it has closed, so what surrounds it can change shape along with it
+  const around = el.parentElement;
+  around?.setAttribute('data-shutting', '');
   gsap.to(el, {
     ...shut,
     ...how,
     clearProps: '',
     onComplete: () => {
+      around?.removeAttribute('data-shutting');
       flushSync(change);
       gsap.set(el, { clearProps: 'height,paddingTop,paddingBottom,opacity,overflow' });
     },

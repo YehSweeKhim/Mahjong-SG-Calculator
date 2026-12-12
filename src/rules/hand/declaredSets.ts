@@ -1,7 +1,7 @@
 // Declared sets: the Chi, Pong, Gang and Concealed Gang a player records during the hand. Locked in
 // when the hand is read, so only the rest of the tiles are split into sets.
 
-import { tileInfo, type TileId } from '@/rules/tiles';
+import { suitedTile, tileInfo, type TileId } from '@/rules/tiles';
 import type { Meld } from './readings';
 
 export type DeclaredSetKind = 'chi' | 'pong' | 'gang' | 'concealedGang';
@@ -16,7 +16,7 @@ export interface DeclaredSet {
 export function declaredSetTiles({ kind, tile }: DeclaredSet): TileId[] {
   if (kind === 'chi') {
     const { suit, rank } = tileInfo(tile);
-    return [0, 1, 2].map((step) => `${suit}-${rank + step}` as TileId);
+    return [0, 1, 2].map((step) => suitedTile(suit, rank + step));
   }
   return Array.from({ length: kind === 'pong' ? 3 : 4 }, () => tile);
 }
@@ -28,7 +28,7 @@ export function declaredSetTiles({ kind, tile }: DeclaredSet): TileId[] {
 export function chiStart(tile: TileId): TileId | undefined {
   const { suit, rank } = tileInfo(tile);
   if (suit === 'honour') return undefined;
-  return `${suit}-${Math.min(rank, 7)}` as TileId;
+  return suitedTile(suit, Math.min(rank, 7));
 }
 
 /** How a declared set joins the reading. A gang scores as its pong, and adds no tai of its own. */

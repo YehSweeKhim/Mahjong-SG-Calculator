@@ -30,12 +30,12 @@ export function QuickTai({ tai, minTai, maxTai, onChange }: Props) {
             value={t}
             data-tilt
             aria-label={`${t} tai`}
-            className="flex size-14 flex-col items-center justify-center gap-px rounded-[14px] border border-input bg-card p-0 text-foreground transition-[background-color,border-color,color] duration-150 ease-(--ease) hover:not-data-checked:border-subtle-foreground hover:not-data-checked:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid data-checked:border-primary data-checked:bg-primary data-checked:text-white max-tablet:size-[52px]"
+            className="flex size-14 flex-col items-center justify-center gap-px rounded-card border border-input bg-card p-0 text-foreground transition-[background-color,border-color,color] duration-150 ease-(--ease) hover:not-data-checked:border-subtle-foreground hover:not-data-checked:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid data-checked:border-primary data-checked:bg-primary data-checked:text-white max-tablet:size-[52px]"
           >
             <span className="font-display text-[21px] leading-none font-extrabold tabular-nums" aria-hidden="true">
               {t}
             </span>
-            <span className="text-[11px] font-semibold text-subtle-foreground group-data-checked:text-white" aria-hidden="true">
+            <span className="text-caption font-semibold text-subtle-foreground group-data-checked:text-white" aria-hidden="true">
               tai
             </span>
           </RadioGroupItem>

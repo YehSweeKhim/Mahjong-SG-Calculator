@@ -13,12 +13,12 @@ interface Props {
 export function Stepper({ label, value, max = Infinity, onChange }: Props) {
   const set = (next: number) => onChange(Math.min(Math.max(0, next), max));
   return (
-    <div className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted p-[3px] shadow-[inset_0_0_0_1px_var(--line)]">
+    <div className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted p-0.75 shadow-[inset_0_0_0_1px_var(--line)]">
       <Button variant="raised" size="stepper" aria-label={`Fewer: ${label}`} disabled={value <= 0} onClick={() => set(value - 1)}>
         −
       </Button>
       <span
-        className="min-w-7 rounded-[6px] text-center font-display text-[16px] font-extrabold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+        className="min-w-7 rounded-chip text-center font-display text-lead font-extrabold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
         role="spinbutton"
         tabIndex={0}
         aria-label={label}

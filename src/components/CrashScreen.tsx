@@ -1,8 +1,8 @@
 import { cn } from '@/lib/utils';
 import { useRef, type CSSProperties } from 'react';
-import { ShuffleIcon } from '@/components/display/icons';
-import { RED_PACKET } from '@/components/controls/redPacket';
-import { Tile } from '@/components/tiles/Tile';
+import { ShuffleIcon } from '@/components/icons';
+import { RED_PACKET } from '@/lib/surfaces';
+import { Tile } from '@/components/Tile';
 import { reducedMotion } from '@/lib/motion';
 
 /** Where each tile lands after the table is flipped: across, up from the felt's bottom edge, and its tilt */
@@ -16,13 +16,14 @@ const HEAP = [
   { id: 'animal-cat', x: 122, y: 0, tilt: 9 }, // the prime suspect
 ] as const;
 
-const BUTTON = `mt-7 inline-flex h-12 cursor-pointer items-center gap-2.5 rounded-full border-0 px-7 py-0 text-[15px] font-bold ${RED_PACKET} transition-[scale,filter] hover:brightness-110 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-ring`;
+const BUTTON = `mt-7 inline-flex h-12 cursor-pointer items-center gap-2.5 rounded-full border-0 px-7 py-0 text-label font-bold ${RED_PACKET} transition-[scale,filter] hover:brightness-110 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-ring`;
 
 /**
  * What shows if the app crashes: the table has been flipped. The tiles are thrown up and tumble into a heap, where
- * they go on bobbing. A tap sends one hopping, and starting again sweeps them all up first.
+ * they go on bobbing. A tap sends one hopping, and starting again sweeps them all up and fades out into the app.
  */
-export function CrashScreen({ onReload }: { onReload: () => void }) {
+export function CrashScreen({ onRestart }: { onRestart: () => void }) {
+  const screen = useRef<HTMLDivElement>(null);
   const felt = useRef<HTMLDivElement>(null);
   const part = (tile: Element, selector: string) => tile.querySelector<HTMLElement>(selector)!;
   const canMove = (el: HTMLElement) => typeof el.animate === 'function' && !reducedMotion();
@@ -42,7 +43,7 @@ export function CrashScreen({ onReload }: { onReload: () => void }) {
 
   const shuffle = () => {
     const tiles = [...(felt.current?.children ?? [])] as HTMLElement[];
-    if (!tiles[0] || !canMove(tiles[0])) return onReload();
+    if (!screen.current || !tiles[0] || !canMove(tiles[0])) return onRestart();
     // All drawn into the middle, still turning, and gone
     const sweeps = tiles.flatMap((tile, i) => {
       const timing = { duration: 600, delay: i * 30, easing: 'cubic-bezier(0.45, 0, 0.55, 1)', fill: 'forwards' } as const;
@@ -55,11 +56,22 @@ export function CrashScreen({ onReload }: { onReload: () => void }) {
         ),
       ];
     });
-    void Promise.all(sweeps.map((sweep) => sweep.finished)).then(onReload);
+    // The rest of the screen fades as the last tiles go, so the app's entrance follows on from it
+    const fade = screen.current.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 300,
+      delay: 480,
+      easing: 'ease-in',
+      fill: 'forwards',
+    });
+    void Promise.all([...sweeps, fade].map((animation) => animation.finished)).then(onRestart);
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[420px] flex-col items-center justify-center px-6 py-10 text-center" role="alert">
+    <div
+      className="mx-auto flex min-h-dvh max-w-[420px] flex-col items-center justify-center px-6 py-10 text-center"
+      role="alert"
+      ref={screen}
+    >
       <div className="crash-felt" ref={felt} aria-hidden="true">
         {HEAP.map(({ id, x, y, tilt }, i) => (
           <span
@@ -78,7 +90,7 @@ export function CrashScreen({ onReload }: { onReload: () => void }) {
         ))}
       </div>
       <h1 className="mt-7 font-display text-[28px] leading-[1.15] font-extrabold tracking-[-0.02em]">Oops, someone flipped the table</h1>
-      <p className="mt-2.5 text-[15px] leading-[1.5] text-muted-foreground">
+      <p className="mt-2.5 text-label leading-[1.5] text-muted-foreground">
         Something broke on our side. Your stakes and house rules are still saved.
       </p>
       <button type="button" className={BUTTON} onClick={shuffle}>

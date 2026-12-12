@@ -16,6 +16,6 @@ describe('What a screen reader is told when the payout changes', () => {
 
     // and the instant payouts counted into the total are in it
     await user.click(screen.getByRole('button', { name: 'More: Concealed Gang (暗杠)' }));
-    expect(screen.getByText('You collect $11.00, 3 tai')).toBeInTheDocument();
+    expect(screen.getByText('You collect $14.00, 3 tai')).toBeInTheDocument();
   });
 });

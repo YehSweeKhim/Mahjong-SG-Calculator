@@ -1,13 +1,15 @@
 import { MOTION, target } from '@/lib/motionTargets';
-import { WithZh } from '@/components/display/WithZh';
+import { WithChinese } from '@/components/WithChinese';
 import { useId, useState, type ReactNode, type Ref } from 'react';
-import { guideEntry, type HandPayout, type Note, type Payer, type Settlement, type TaiLine, totalCollected } from '@/rules';
-import { ChevronIcon } from '@/components/display/icons';
+import { type HandPayout, type Note, type Payer, type Settlement, type TaiLine, totalCollected, guideEntry } from '@/rules';
+import { ChevronIcon } from '@/components/icons';
 import { Switch } from '@/components/ui/switch';
-import { LedgerName } from './LedgerName';
+import { ReceiptName } from './ReceiptName';
 import { instantName, instantPayerNote } from './instantCopy';
 import { formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
+import { INSET } from '@/lib/surfaces';
+import { GROUP_TITLE } from '@/lib/typography';
 
 interface Props {
   payout: HandPayout;
@@ -66,11 +68,10 @@ const PAYER_NAMES: Record<Payer['role'], string> = {
   eachOpponent: 'Each opponent',
 };
 
-const SUB_TITLE = 'text-[14px] font-bold';
 /** A quiet text link into the Guide */
-const RULE_LINK = 'cursor-pointer border-0 bg-transparent p-0 text-[12.5px] font-semibold text-destructive underline underline-offset-2';
+const RULE_LINK = 'cursor-pointer border-0 bg-transparent p-0 text-caption font-semibold text-destructive underline underline-offset-2';
 const LEDGER_ROW = 'grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-0.5 border-b border-border py-2.5 last:border-b-0';
-const AMOUNT = 'text-[16px] font-extrabold tabular-nums';
+const AMOUNT = 'text-lead font-extrabold tabular-nums';
 
 /** The red-packet Hand Payout card and its receipt (folds behind a toggle on phones). */
 export function PayoutCard({
@@ -88,7 +89,7 @@ export function PayoutCard({
   cardRef,
 }: Props) {
   const baseId = useId();
-  const [ledgerId, scoredId, instantId] = [`${baseId}-ledger`, `${baseId}-scored`, `${baseId}-instant`];
+  const [receiptId, scoredId, instantId] = [`${baseId}-receipt`, `${baseId}-scored`, `${baseId}-instant`];
   const capped = uncappedTai !== undefined && uncappedTai > payout.tai;
   const total = Math.max(1, payout.winnerCollectsCents);
   const copy = SETTLEMENT_COPY[payout.settlement];
@@ -100,7 +101,7 @@ export function PayoutCard({
   if (amount.cents !== collects) setAmount({ cents: collects, direction: collects > amount.cents ? 'up' : 'down' });
   return (
     <section
-      className={cn('payout-col', receiptOpen && 'receipt-open')}
+      className={cn('payout-column', receiptOpen && 'receipt-open')}
       aria-label="Payout"
       ref={cardRef}
       data-pill-target="payout"
@@ -109,7 +110,7 @@ export function PayoutCard({
       <div className="payout-card" {...target(MOTION.payoutCard)}>
         <div className="payout-meta">
           {winToggle}
-          <span className="tai-chips">
+          <span className="tai-chip-row">
             {capped && <span className="capped-note">capped from {uncappedTai}</span>}
             <span className="tai-chip pill-pop" key={payout.tai}>
               {payout.tai} tai
@@ -118,7 +119,13 @@ export function PayoutCard({
         </div>
         <p className="payout-label">You collect</p>
         <p className="payout-amount" data-testid="payout-amount" {...target(MOTION.payoutAmount)}>
-          <span className="amount" data-direction={amount.direction} data-cents={collects} key={collects} {...target(MOTION.payoutFigure)}>
+          <span
+            className="payout-figure"
+            data-direction={amount.direction}
+            data-cents={collects}
+            key={collects}
+            {...target(MOTION.payoutFigure)}
+          >
             {formatMoney(collects)}
           </span>
         </p>
@@ -127,22 +134,22 @@ export function PayoutCard({
           <div>
             <p className="payout-headline">{copy.headline(mainEach, formatMoney(payout.payers[1]?.centsEach ?? 0))}</p>
             {hasInstant && addInstantToTotal && (
-              <p className="payout-sub">Includes {formatMoney(payout.instantTotalCents)} in instant payouts</p>
+              <p className="payout-subtext">Includes {formatMoney(payout.instantTotalCents)} in instant payouts</p>
             )}
           </div>
           {robbedGang}
         </div>
-        <button type="button" className="receipt-toggle" aria-expanded={receiptOpen} aria-controls={ledgerId} onClick={onToggleReceipt}>
+        <button type="button" className="receipt-toggle" aria-expanded={receiptOpen} aria-controls={receiptId} onClick={onToggleReceipt}>
           {receiptOpen ? 'Hide who pays' : 'See who pays'}
           <ChevronIcon />
         </button>
       </div>
 
-      <div className="ledger-card" id={ledgerId} {...target(MOTION.receipt)}>
-        <h3 className={cn(SUB_TITLE, 'mb-1.5')}>Who pays</h3>
+      <div className="receipt-card" id={receiptId} {...target(MOTION.receipt)}>
+        <h3 className={cn(GROUP_TITLE, 'mb-1.5')}>Who pays</h3>
         <ul className="m-0 list-none p-0">
           <li className={LEDGER_ROW} aria-label={`Winner: +${formatMoney(payout.winnerCollectsCents)}`}>
-            <LedgerName name="Winner" note={copy.winnerNote(mainEach)} />
+            <ReceiptName name="Winner" note={copy.winnerNote(mainEach)} />
             <strong className={cn(AMOUNT, 'text-success')}>+{formatMoney(payout.winnerCollectsCents)}</strong>
           </li>
           {payout.payers.map((p) => {
@@ -151,10 +158,10 @@ export function PayoutCard({
             const amount = p.centsEach === 0 ? formatMoney(0) : formatMoney(-p.centsEach);
             return (
               <li key={p.role} className={LEDGER_ROW} aria-label={`${name}: ${amount}`}>
-                <LedgerName name={name} note={copy.payerNote[p.role]?.(p) ?? ''} />
+                <ReceiptName name={name} note={copy.payerNote[p.role]?.(p) ?? ''} />
                 <strong className={cn(AMOUNT, p.centsEach === 0 ? 'text-subtle-foreground' : 'text-destructive')}>{amount}</strong>
                 {p.centsEach > 0 && (
-                  <span className="col-span-full mt-1.5 block h-1 overflow-hidden rounded-full bg-[rgba(34,29,26,0.06)]" aria-hidden="true">
+                  <span className="col-span-full mt-1.5 block h-1 overflow-hidden rounded-full bg-foreground/6" aria-hidden="true">
                     <i
                       className="block h-full rounded-[inherit] bg-primary transition-[width] duration-500 ease-(--ease)"
                       style={{ width: `${share}%` }}
@@ -168,15 +175,15 @@ export function PayoutCard({
 
         {taiLines && taiLines.length > 0 && (
           <>
-            <h3 className={cn(SUB_TITLE, 'mt-3.5 mb-1.5')} id={scoredId}>
+            <h3 className={cn(GROUP_TITLE, 'mt-3.5 mb-1.5')} id={scoredId}>
               How you scored {uncappedTai ?? payout.tai} tai
             </h3>
             <ul className="m-0 mt-1.5 list-none p-0" aria-labelledby={scoredId}>
               {taiLines.map((line, i) => (
-                <li className="flex justify-between gap-2.5 border-t border-border py-2 text-[14px]" key={`${line.ruleId}-${i}`}>
+                <li className="flex justify-between gap-2.5 border-t border-border py-2 text-body" key={`${line.ruleId}-${i}`}>
                   <span className="flex flex-wrap items-baseline gap-x-2">
                     <span>
-                      <WithZh>{line.name}</WithZh>
+                      <WithChinese>{line.name}</WithChinese>
                     </span>
                     <button type="button" className={RULE_LINK} aria-label={`Why? ${line.name}`} onClick={() => onOpenRule(line.ruleId)}>
                       Why?
@@ -190,8 +197,8 @@ export function PayoutCard({
         )}
 
         {notes.map(({ text, ruleId }) => (
-          <p className="mt-2 text-[12.5px] leading-[1.4] text-muted-foreground" key={text}>
-            <WithZh>{text}</WithZh>{' '}
+          <p className="mt-2 text-caption leading-[1.4] text-muted-foreground" key={text}>
+            <WithChinese>{text}</WithChinese>{' '}
             <button
               type="button"
               className={RULE_LINK}
@@ -204,12 +211,12 @@ export function PayoutCard({
         ))}
 
         {hasInstant && (
-          <div className="mt-3.5 rounded-card bg-muted px-3.5 py-3" role="group" aria-labelledby={instantId}>
+          <div className={`mt-3.5 px-3.5 py-3 ${INSET}`} role="group" aria-labelledby={instantId}>
             <div className="mb-1 flex items-center justify-between gap-2.5">
-              <h3 className={SUB_TITLE} id={instantId}>
+              <h3 className={GROUP_TITLE} id={instantId}>
                 Instant payouts <span className="ml-1 font-extrabold text-success">+{formatMoney(payout.instantTotalCents)}</span>
               </h3>
-              <label className="inline-flex cursor-pointer items-center gap-2 text-[12.5px] font-semibold text-muted-foreground">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-caption font-semibold text-muted-foreground">
                 <span>Add to total</span>
                 <Switch size="sm" checked={addInstantToTotal} onCheckedChange={onAddInstantToTotalChange} />
               </label>
@@ -225,7 +232,7 @@ export function PayoutCard({
                     key={`${item.kind}-${item.numeral ?? item.colour ?? ''}`}
                     aria-label={`${label}: ${amount}`}
                   >
-                    <LedgerName name={label} note={instantPayerNote(item)} />
+                    <ReceiptName name={label} note={instantPayerNote(item)} />
                     <strong>{amount}</strong>
                   </li>
                 );

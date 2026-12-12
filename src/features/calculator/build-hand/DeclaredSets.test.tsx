@@ -213,7 +213,7 @@ describe('Declared sets: scoring the hand', () => {
     ).toEqual(['Dragon Pong (中)+1 tai']);
   });
 
-  it('a concealed Gang pays 2x from each opponent, itemised beside the hand and counted in the total', async () => {
+  it('a concealed Gang pays 4x from each opponent, itemised beside the hand and counted in the total', async () => {
     const user = userEvent.setup();
     open();
     await chooseMode(user, 'Concealed Gang');
@@ -222,12 +222,12 @@ describe('Declared sets: scoring the hand', () => {
     await addTiles(user, ELEVEN);
 
     const receipt = within(payoutRegion()).getByRole('group', { name: /Instant payouts/ });
-    expect(within(receipt).getByRole('listitem', { name: 'Concealed Gang (暗杠) × 1: +$3.00' })).toBeInTheDocument();
-    // $2 for the hand and $3 from the gang
-    expect(payoutAmount()).toBe('$5.00');
+    expect(within(receipt).getByRole('listitem', { name: 'Concealed Gang (暗杠) × 1: +$6.00' })).toBeInTheDocument();
+    // $2 for the hand and $6 from the gang
+    expect(payoutAmount()).toBe('$8.00');
   });
 
-  it('an exposed Gang pays x from each opponent', async () => {
+  it('an exposed Gang pays 2x from each opponent', async () => {
     const user = userEvent.setup();
     open();
     await chooseMode(user, 'Gang');
@@ -236,7 +236,7 @@ describe('Declared sets: scoring the hand', () => {
     await addTiles(user, ELEVEN);
 
     const receipt = within(payoutRegion()).getByRole('group', { name: /Instant payouts/ });
-    expect(within(receipt).getByRole('listitem', { name: 'Exposed Gang (明杠) × 1: +$1.50' })).toBeInTheDocument();
+    expect(within(receipt).getByRole('listitem', { name: 'Exposed Gang (明杠) × 1: +$3.00' })).toBeInTheDocument();
   });
 
   it('suggests the Gang buttons when four of one tile are tapped in as single tiles and the hand is not a win', async () => {

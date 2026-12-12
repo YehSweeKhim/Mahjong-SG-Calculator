@@ -1,5 +1,5 @@
 import type { BonusTileId, TileId } from '@/rules';
-import { tileUrl } from '@/lib/art';
+import { tileUrl } from '@/lib/imageUrls';
 
 interface Props {
   id?: TileId | BonusTileId;

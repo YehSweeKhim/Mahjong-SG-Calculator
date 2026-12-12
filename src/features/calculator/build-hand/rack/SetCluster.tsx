@@ -1,12 +1,12 @@
 import { declaredSetTiles, tileInfo, type DeclaredSet, capitalise } from '@/rules';
-import { Tile } from '@/components/tiles/Tile';
-import { TILE_GLOW, TileButton } from '@/components/tiles/TileButton';
+import { Tile } from '@/components/Tile';
+import { TILE_GLOW, TileButton } from '@/features/calculator/build-hand/TileButton';
 import { shrinkAway } from '@/lib/motion';
 import { MOTION, target } from '@/lib/motionTargets';
 import { cn } from '@/lib/utils';
 import { REMOVE_MARK, TRAY } from './rackStyles';
 import { WinSeal } from './WinSeal';
-import { setName } from '@/features/calculator/build-hand/setNames';
+import { setName } from '@/features/calculator/build-hand/setName';
 
 interface Props {
   set: DeclaredSet;
@@ -34,9 +34,9 @@ export function SetCluster({ set, flipId, newest, complete, winningTile, onRemov
   return (
     <span
       className={cn(
-        'relative col-span-3 flex min-w-0 items-end gap-px px-[3px] py-0',
+        'relative col-span-3 flex min-w-0 items-end gap-px px-0.75 py-0',
         TRAY,
-        concealed && 'bg-[rgba(31,110,87,0.16)]',
+        concealed && 'bg-jade/16',
         tiles.length > 3 && 'gap-0 px-1',
       )}
       role="group"

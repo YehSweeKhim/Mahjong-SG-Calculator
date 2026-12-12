@@ -106,7 +106,7 @@ describe('Scoring a built hand', () => {
     const user = userEvent.setup();
     render(<App storage={createMemoryStorage()} />);
 
-    // Three Great Scholars 5 + Pongpong Hu 2 + Half Colour 2 + Half 1's & 9's 2 = 11 tai, at the default 5-tai limit.
+    // Three Great Scholars 5 + Half Colour 2 + Half 1's & 9's 2 = 9 tai, at the default 5-tai limit.
     // The pair goes in first, so the winning tile completes a pong and the hand is not also Hidden Treasure
     await addTiles(user, [
       '9 Characters',
@@ -126,9 +126,9 @@ describe('Scoring a built hand', () => {
     ]);
 
     expect(within(payoutRegion()).getByText('5 tai')).toBeInTheDocument();
-    expect(within(payoutRegion()).getByText('capped from 11')).toBeInTheDocument();
+    expect(within(payoutRegion()).getByText('capped from 9')).toBeInTheDocument();
     // 5 tai at 50¢ / $1 under Shooter pay
     expect(payoutAmount()).toBe('$32.00');
-    expect(within(payoutRegion()).getByRole('list', { name: 'How you scored 11 tai' })).toBeInTheDocument();
+    expect(within(payoutRegion()).getByRole('list', { name: 'How you scored 9 tai' })).toBeInTheDocument();
   });
 });

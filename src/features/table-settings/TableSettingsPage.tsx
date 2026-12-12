@@ -3,8 +3,9 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Panel, PanelHint } from '@/components/layout/Panel';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { CustomStakesFields } from './CustomStakesFields';
-import { CoinsIcon, SlidersIcon } from '@/components/display/icons';
+import { CoinsIcon, SlidersIcon } from '@/components/icons';
 import { HouseRuleRow } from './HouseRuleRow';
+import { InstantPayoutTable } from './InstantPayoutTable';
 import { PayoutTable } from './PayoutTable';
 
 interface Props {
@@ -23,8 +24,8 @@ const HOUSE_RULE_ROWS: { key: keyof HouseRules; label: string; description: stri
   },
   {
     key: 'sevenPairs',
-    guide: { ruleId: 'seven-pairs', name: 'Seven pairs' },
-    label: 'Seven pairs (七对子)',
+    guide: { ruleId: 'seven-pairs', name: 'Seven Pairs' },
+    label: 'Seven Pairs (七对子)',
     description: 'Allow winning with seven different pairs, worth 2 tai, if you never claimed anyone’s discard',
   },
   {
@@ -36,8 +37,8 @@ const HOUSE_RULE_ROWS: { key: keyof HouseRules; label: string; description: stri
   {
     key: 'windPairPingHu',
     guide: { ruleId: 'ping-hu', name: 'Ping Hu' },
-    label: 'Wind pair in Ping Hu',
-    description: 'Let a Ping Hu (平胡, four runs like 1-2-3 plus a pair) use the round’s wind as its pair. Your own wind never counts',
+    label: 'Wind pair in Ping Hu (平胡)',
+    description: 'Let a Ping Hu (four runs like 1-2-3 plus a pair) use the round’s wind as its pair. Your own wind never counts',
   },
   {
     key: 'gangDiscarderPays',
@@ -47,7 +48,7 @@ const HOUSE_RULE_ROWS: { key: keyof HouseRules; label: string; description: stri
   {
     key: 'anYaoDouble',
     label: 'An Yao (暗咬) 2×',
-    description: 'If an animal or flower payout is already in your first tiles, it pays you double',
+    description: 'If an animal or flower pair is already in your first tiles, it pays you double',
   },
 ];
 
@@ -68,7 +69,7 @@ export function TableSettingsPage({ settings, onChange, onOpenRule }: Props) {
         <Panel title="Payouts" icon={<CoinsIcon />}>
           <div className="mt-3 grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-2.5">
             <label className="flex min-w-0 flex-col gap-1.5">
-              <span className="text-[15px] font-bold">Stakes</span>
+              <span className="text-label font-bold">Stakes</span>
               <NativeSelect
                 value={settings.stakesId}
                 onChange={(e) => {
@@ -84,7 +85,7 @@ export function TableSettingsPage({ settings, onChange, onOpenRule }: Props) {
               </NativeSelect>
             </label>
             <label className="flex min-w-0 flex-col gap-1.5">
-              <span className="text-[15px] font-bold">Tai limit</span>
+              <span className="text-label font-bold">Tai limit</span>
               <NativeSelect
                 value={settings.maxTai}
                 onChange={(e) => {
@@ -106,6 +107,7 @@ export function TableSettingsPage({ settings, onChange, onOpenRule }: Props) {
           )}
 
           <PayoutTable settings={settings} />
+          <InstantPayoutTable settings={settings} />
         </Panel>
 
         <Panel title="House rules" icon={<SlidersIcon />}>

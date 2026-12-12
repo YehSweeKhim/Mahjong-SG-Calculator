@@ -1,5 +1,5 @@
 import { declaredSetTiles, tilesFromCode, type GuideExample } from '@/rules';
-import { Tile } from '@/components/tiles/Tile';
+import { Tile } from '@/components/Tile';
 import { GUIDE_TILE } from './guideTileSize';
 
 /**

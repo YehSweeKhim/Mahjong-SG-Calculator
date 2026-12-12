@@ -9,7 +9,7 @@ export function instantPayerNote(item: InstantPayout): string {
   if (!payer) return '';
   const each = formatMoney(payer.centsEach);
   if (payer.role === 'gangDiscarder') return `${each} from whoever threw the Gang tile`;
-  if (payer.role === 'seatPlayer' && payer.wind) return `${each} from the ${capitalise(payer.wind)} player`;
+  if (payer.role === 'seatPlayer') return payer.wind ? `${each} from the ${capitalise(payer.wind)} player` : `${each} from that player`;
   return `${each} from each player`;
 }
 

@@ -1,16 +1,16 @@
 import { MOTION, target } from '@/lib/motionTargets';
 import { useRef, type ReactNode } from 'react';
 import { tileInfo, WIND_LABELS, type DeclaredSet, type Wind } from '@/rules';
-import { ClearIcon, FoldIcon, UndoIcon } from '@/components/display/icons';
-import { Tile } from '@/components/tiles/Tile';
+import { ClearIcon, FoldIcon, UndoIcon } from '@/components/icons';
+import { Tile } from '@/components/Tile';
 import { REMOVE_MARK, TRAY } from './rackStyles';
 import { SetCluster } from './SetCluster';
 import { WinSeal } from './WinSeal';
 import type { Groups } from '@/features/calculator/build-hand/state/arrangement';
 import { handCapacity, type Rack } from '@/features/calculator/build-hand/state/rack';
-import { IconButton } from '@/components/controls/IconButton';
+import { IconButton } from './IconButton';
 import { Panel } from '@/components/layout/Panel';
-import { TILE_GLOW, TileButton } from '@/components/tiles/TileButton';
+import { TILE_GLOW, TileButton } from '@/features/calculator/build-hand/TileButton';
 import { shrinkAway, slideAround } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
@@ -151,8 +151,8 @@ export function HandRack({
   const slot = (next: boolean, key: string) => (
     <span
       className={cn(
-        'block aspect-[7/10] rounded-[8px] border-[1.5px] border-dashed',
-        next ? 'border-primary bg-[rgba(194,59,46,0.06)]' : 'border-[rgba(34,29,26,0.18)] bg-[rgba(255,255,255,0.45)]',
+        'block aspect-[7/10] rounded-chip border-[1.5px] border-dashed',
+        next ? 'border-primary bg-primary/6' : 'border-foreground/18 bg-white/45',
       )}
       key={key}
       data-empty-slot
@@ -171,7 +171,7 @@ export function HandRack({
         className={cn(
           'grid min-w-0 items-end gap-px py-0',
           TRAY,
-          group.length === 3 ? 'col-span-3 grid-cols-3 px-[3px]' : 'col-span-2 grid-cols-2 px-[1.5px]',
+          group.length === 3 ? 'col-span-3 grid-cols-3 px-0.75' : 'px-0.375 col-span-2 grid-cols-2',
         )}
         data-set-group={g}
       >
@@ -190,7 +190,7 @@ export function HandRack({
       aside={
         <>
           <span
-            className="text-[14px] text-subtle-foreground tabular-nums [&>strong]:font-extrabold [&>strong]:text-foreground"
+            className="text-body text-subtle-foreground tabular-nums [&>strong]:font-extrabold [&>strong]:text-foreground"
             role="status"
             aria-label={`${rack.tiles.length} of ${capacity} tiles`}
           >
@@ -204,16 +204,16 @@ export function HandRack({
             <button
               ref={showRef}
               type="button"
-              className="hidden h-9 items-center gap-1.5 rounded-full border border-input bg-card py-0 pr-2.5 pl-1 text-[12.5px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-tablet:inline-flex"
+              className="hidden h-9 items-center gap-1.5 rounded-full border border-input bg-card py-0 pr-2.5 pl-1 text-caption font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-tablet:inline-flex"
               aria-label={`Show the compass. Your seat: ${WIND_LABELS[seatWind].name}, round: ${WIND_LABELS[roundWind].name}`}
               aria-expanded={false}
               onClick={() => fold(false)}
             >
               <span className="inline-flex" aria-hidden="true">
                 <span className={`seat-coin ${FOLDED_COIN}`} data-seat={seatWind}>
-                  {WIND_LABELS[seatWind].zh}
+                  {WIND_LABELS[seatWind].chinese}
                 </span>
-                <span className={`round-pill-coin -ml-1.5 ${FOLDED_COIN}`}>{WIND_LABELS[roundWind].zh}</span>
+                <span className={`round-pill-coin -ml-1.5 ${FOLDED_COIN}`}>{WIND_LABELS[roundWind].chinese}</span>
               </span>
               Show
             </button>
@@ -235,7 +235,7 @@ export function HandRack({
         <button
           ref={hideRef}
           type="button"
-          className="hidden h-7 items-center gap-0.5 rounded-full border border-input bg-card py-0 pr-3 pl-1.5 text-[12px] font-bold text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-tablet:inline-flex"
+          className="hidden h-7 items-center gap-0.5 rounded-full border border-input bg-card py-0 pr-3 pl-1.5 text-caption font-bold text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-tablet:inline-flex"
           aria-label="Hide the compass"
           aria-expanded={true}
           onClick={() => fold(true)}
@@ -246,7 +246,7 @@ export function HandRack({
       </div>
       <div
         className={cn(
-          'min-w-0 rounded-card bg-[linear-gradient(180deg,var(--rack-top)_0%,var(--rack-bottom)_100%)] px-2.5 pt-4 pb-3.5 shadow-[inset_0_1px_2px_rgba(34,29,26,0.06),inset_0_-6px_0_var(--rack-edge)] max-tablet:px-2 max-tablet:pb-3.5',
+          'min-w-0 rounded-card bg-[linear-gradient(180deg,var(--rack-top)_0%,var(--rack-bottom)_100%)] px-2.5 pt-4 pb-3.5 shadow-rack max-tablet:px-2 max-tablet:pb-3.5',
           compassFolded && 'max-tablet:col-span-2 max-tablet:px-2.5',
         )}
       >
@@ -274,4 +274,4 @@ export function HandRack({
   );
 }
 
-const FOLDED_COIN = 'inline-flex size-6 items-center justify-center rounded-full font-zh text-[12px] leading-none font-bold';
+const FOLDED_COIN = 'inline-flex size-6 items-center justify-center rounded-full font-chinese text-caption leading-none font-bold';

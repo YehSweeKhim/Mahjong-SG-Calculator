@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
-import { WithZh } from '@/components/display/WithZh';
-import { IconBadge } from '@/components/display/IconBadge';
+import { WithChinese } from '@/components/WithChinese';
+import { IconBadge } from '@/components/IconBadge';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -21,7 +21,7 @@ export function Panel({ title, icon, hint, aside, className, children }: Props) 
   const titleId = useId();
   const name = (
     <CardTitle id={titleId}>
-      <WithZh>{title}</WithZh>
+      <WithChinese>{title}</WithChinese>
     </CardTitle>
   );
   const heading = icon ? (

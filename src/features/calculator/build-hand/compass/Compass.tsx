@@ -11,15 +11,12 @@ interface Props {
   onRoundChange: (wind: Wind) => void;
 }
 
-/** Where each wind sits on the dial, as its class in compass.css names it */
-const POSITION: Record<Wind, string> = { east: 'e', south: 's', west: 'w', north: 'n' };
-
 /** A pointer that moves less than this was tapping, not dragging */
 const DRAG_FROM_PX = 6;
 /** How far the dial leans toward a mouse */
 const LEAN_DEGREES = 9;
 
-/** The next wind `step` places on, clockwise: East, South, West, North */
+/** The next wind `step` places on, in playing order: East, South, West, North */
 const windAfter = (wind: Wind, step: number): Wind => WINDS[(WINDS.indexOf(wind) + step + WINDS.length) % WINDS.length] ?? 'east';
 
 /** Where a pointer is from the middle of the dial, in pixels and as a share of its half-width */
@@ -107,7 +104,7 @@ export function Compass({ seatWind, roundWind, onSeatChange, onRoundChange }: Pr
     event.preventDefault();
     const next = windAfter(seatWind, step);
     onSeatChange(next);
-    dialRef.current?.querySelector<HTMLElement>(`.seat-${POSITION[next]}`)?.focus();
+    dialRef.current?.querySelector<HTMLElement>(`.seat-${next}`)?.focus();
   };
 
   const shownSeat = useRef(seatWind);
@@ -162,8 +159,7 @@ export function Compass({ seatWind, roundWind, onSeatChange, onRoundChange }: Pr
             </svg>
           </span>
           {WINDS.map((wind) => {
-            const { name, zh } = WIND_LABELS[wind];
-            const position = POSITION[wind];
+            const { name, chinese } = WIND_LABELS[wind];
             const checked = wind === seatWind;
             return (
               <button
@@ -176,11 +172,11 @@ export function Compass({ seatWind, roundWind, onSeatChange, onRoundChange }: Pr
                 // One tab stop for the group; the arrow keys move between the seats
                 tabIndex={checked ? 0 : -1}
                 data-lit={drag?.wind === wind || undefined}
-                className={cn('seat-medallion', `seat-${position}`, checked && 'active')}
+                className={cn('seat-medallion', `seat-${wind}`, checked && 'active')}
                 onClick={() => onSeatChange(wind)}
                 onKeyDown={onSeatKeyDown}
               >
-                {zh}
+                {chinese}
               </button>
             );
           })}
@@ -191,7 +187,7 @@ export function Compass({ seatWind, roundWind, onSeatChange, onRoundChange }: Pr
             title={`${round.name} round`}
             onClick={() => onRoundChange(windAfter(roundWind, 1))}
           >
-            {round.zh}
+            {round.chinese}
           </button>
         </div>
       </div>
