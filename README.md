@@ -8,18 +8,9 @@
 
 <a href="https://mahjongsgcalculator.sweekhim.me/"><img src=".github/readme/open-the-app.svg" alt="Open the app" width="172"></a>
 
-<table>
-  <tr>
-    <td><img src=".github/readme/demo.gif" alt="Animation: tiles are tapped into the hand, the payout card updates, switching to Self-draw gives 4 tai and $24.00, and See who pays shows each player's share" width="250"></td>
-    <td><img src=".github/readme/guide.webp" alt="The Guide, with the Dragon Pong card open: tiles, how to get it, and links to related hands" width="250"></td>
-    <td><img src=".github/readme/settings.webp" alt="Table settings: stakes, tai limit, and what each player pays at every tai" width="250"></td>
-  </tr>
-  <tr>
-    <td align="center">Tap your tiles, see the payout</td>
-    <td align="center">Every way to win, explained</td>
-    <td align="center">Set your table's stakes</td>
-  </tr>
-</table>
+<p align="center">
+  <img src=".github/readme/preview.gif" alt="Three screens of the app. Tap your tiles, see the payout: tiles are tapped into the hand, the payout card updates, and Self-draw gives 4 tai and $24.00. Learn the ways to win: the Guide with the Dragon Pong card open. Set your table's stakes: Table settings with the stakes, tai limit and what each player pays at every tai." width="100%">
+</p>
 
 [What it does](#what-it-does) · [How to use it](#how-to-use-it) · [Use it on your phone](#use-it-on-your-phone) · [FAQ](#faq) · [Run it yourself](#run-it-yourself) · [Feedback](#feedback)
 
@@ -85,7 +76,7 @@ You need [Node.js](https://nodejs.org), to run the app on your computer. The ver
 
 3. Open the address it prints, usually `http://localhost:5173`.
 
-It is built with React, TypeScript, Vite and Tailwind CSS. To run the tests, use `npm test`. [SPEC.md](SPEC.md) describes how the code is organised and where to change things.
+It is built with React, TypeScript, Vite and Tailwind CSS. To run the tests, use `npm test`.
 
 ## Feedback
 

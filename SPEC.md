@@ -1,28 +1,28 @@
-# Mahjong SG: specification
+# MahjongSG Calculator Specification
 
-Mahjong SG works out who pays whom after a hand of **Singapore Mahjong** and explains every way to win. It is a phone-friendly, offline-capable single-page React app (Vite) with no backend or accounts, published to GitHub Pages on every push to `main`.
+Mahjong SG works out who pays whom after a hand of **Singapore Mahjong** and explains every way to win. It is a phone-friendly, offline-capable single-page React app (Vite) that runs entirely in the browser, saves its settings on the device, and is published to GitHub Pages on every push to `main`.
 
 **Starting a task?** Go to [Where to change things](#where-to-change-things) and follow the [Working agreements](#working-agreements).
 
-**Contents:** [What the app does](#what-the-app-does) · [Getting started](#getting-started) · [Terms](#terms) · [Features](#features) · [Where to change things](#where-to-change-things) · [How the code is organised](#how-the-code-is-organised) · [The rules, as built](#the-rules-as-built) · [Design system](#design-system) · [Guide content and writing](#guide-content-and-writing) · [Tests](#tests) · [Build and deploy](#build-and-deploy) · [Working agreements](#working-agreements) · [Decisions and non-goals](#decisions-and-non-goals)
+**Contents:** [What the app does](#what-the-app-does) · [Getting started](#getting-started) · [Terms](#terms) · [Features](#features) · [Where to change things](#where-to-change-things) · [How the code is organised](#how-the-code-is-organised) · [The rules, as built](#the-rules-as-built) · [Design system](#design-system) · [Guide content and writing](#guide-content-and-writing) · [Tests](#tests) · [Build and deploy](#build-and-deploy) · [Working agreements](#working-agreements) · [Rule decisions](#rule-decisions)
 
 ## What the app does
 
-Settling a hand at a four-player table is slow and argued over: count the tai, apply the table's limit, add the instant payouts for gangs, animals and flowers, then convert to dollars under the table's stakes and house rules. This app does it in a few taps. It opens straight into the calculator (no sign-in, no session to set up) and shows its working by linking every tai line to the Guide. It keeps no running score: each hand stands alone. It supports Singapore rules only, kept in one module so another variant could be added later.
+Settling a hand at a four-player table is slow and argued over: count the tai, apply the table's limit, add the instant payouts for gangs, animals and flowers, then convert to dollars under the table's stakes and house rules. This app does it in a few taps. It opens straight into the calculator and shows its working by linking every tai line to the Guide. Each hand stands alone. It follows Singapore rules, kept in one module.
 
 It has three parts:
 
 - **Calculate**: `Build hand` (tap tiles; the app finds the best reading) or `Quick tai` (the table already agreed the tai). Both feed one red payout card.
-- **Guide**: `Ways to win` (every way to earn tai, easiest first) and `How to play`.
+- **Guide**: `Ways to win` (every way to earn tai, similar cards together, the most common first) and `How to play`.
 - **Table settings**: stakes, tai limit and house rules, saved on the device.
 
 ## Getting started
 
-Node's version is in `.nvmrc`. TypeScript is held at `~6.0` because typescript-eslint doesn't support 7 yet.
+Node's version is in `.nvmrc`. TypeScript is held at `~6.0`, the range typescript-eslint supports.
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Dev server on port 5173. If one is already running, use it; don't start a second |
+| `npm run dev` | Dev server on port 5173. If one is already running, reuse it |
 | `npm test` | Run the tests once (`npm run test:watch` to watch) |
 | `npm run typecheck` | Type check three projects: the app, the tests (which get Node's types), and `vite.config.ts` |
 | `npm run lint` | ESLint |
@@ -34,7 +34,7 @@ Node's version is in `.nvmrc`. TypeScript is held at `~6.0` because typescript-e
 
 ## Terms
 
-Use these names, not "fan", "chow" or "kong".
+Use these names throughout.
 
 | Term | Meaning |
 | --- | --- |
@@ -44,7 +44,7 @@ Use these names, not "fan", "chow" or "kong".
 | **Bonus tile** | One of 8 flowers or 4 animals. Set aside when drawn; adds tai or triggers an instant payout |
 | **Zi Mo 自摸 (self-draw)** | Winning on a tile you drew yourself: +1 tai, and every opponent pays |
 | **Shooter** | The player whose discard won the hand. With the *shooter pay* house rule they pay for everyone |
-| **Instant payout** | Money paid straight away for a Gang, animal pair or flower set, win or not, and not limited by Max tai. Players call these "bites". **An Yao** 暗咬: held from the first tiles, so it pays double |
+| **Instant payout** | Money paid straight away for a Gang, animal pair or flower set, win or not, whatever the Max tai. Players call these "bites". **An Yao** 暗咬: held from the first tiles, so it pays double |
 | **Seat wind, round wind** | Your seat (East, South, West, North) and the round's wind (East to start). A pong of either scores |
 | **Table stakes** | What a tai is worth in money: a preset or custom amounts. **San Liu Ban** (三六半) is the rounded 30¢/60¢ table |
 | **House rule** | A switch the table agrees on: shooter pay, Seven Pairs, Men Qing, wind pair in Ping Hu, gang discarder pays, An Yao |
@@ -70,13 +70,13 @@ flowchart TB
 
 ### Calculate (`features/calculator/`)
 
-Both modes share the payout card. All calculator state is in `useCalculator.ts`, held in `App.tsx`, so visiting the Guide or settings doesn't lose your hand.
+Both modes share the payout card. All calculator state is in `useCalculator.ts`, held in `App.tsx`, so your hand stays as it was while you visit the Guide or settings.
 
 **Build hand** (`build-hand/`) stacks four things:
-- **Your hand**: a rack of 14 slots (plus one per Gang) that fill as you tap. Chi, Pong and Gang sit on trays in the room of the slots they use, so adding one moves nothing. A finished hand is grouped into its sets and pair. The winning tile gets the red 胡 seal and can be changed with one tap. Every tile has a remove button, and there are `Undo` and `Clear`.
+- **Your hand**: a rack of 14 slots (plus one per Gang) that fill as you tap. Chi, Pong and Gang sit on trays in the room of the slots they use, so adding one keeps every other tile where it is. A finished hand is grouped into its sets and pair. The winning tile gets the red 胡 seal and can be changed with one tap. Every tile has a remove button, and there are `Undo` and `Clear`.
 - **Compass**: a luopan dial that sets your seat wind (four medallions; yours is larger and tagged *You*) and the round wind (centre coin). Drag the needle or tap a medallion. It is laid out as at a real table, with East nearest you and play going anticlockwise. On a phone it folds away.
-- **Add a Tile**: suits and honours, in modes `Tile`, `Chi`, `Pong`, `Gang` and `Concealed Gang`. A Chi on an 8 or 9 becomes 7-8-9. A tile greys out when all four are used.
-- **Flowers & animals**: those that score for your seat get a gold dot. One line of advice below the tiles (`Hint.tsx`, `handAdvice.ts`) reacts to what you're doing and never moves the layout.
+- **Add a Tile**: suits and honours, in modes `Tile`, `Chi`, `Pong`, `Gang` and `Concealed Gang` (labelled `Hidden` on a phone). A Chi on an 8 or 9 becomes 7-8-9. A tile greys out when all four are used.
+- **Flowers & animals**: those that score for your seat get a gold dot. One line of advice below the tiles (`Hint.tsx`, `handAdvice.ts`) reacts to what you're doing and keeps the layout still.
 
 **Quick tai** (`quick-tai/`): buttons under the heading "How many tai?" (1 to the table's max) and steppers for instant payouts, which stop at what one hand can have.
 
@@ -97,8 +97,8 @@ Six stakes presets plus Custom (two fields: "1 tai, each player" is what a playe
 
 ### App shell (`App.tsx`, `components/layout/`)
 
-- **Navigation** (`AppHeader.tsx`): the top bar with `Calculate | Guide` and the stakes button, which opens Table settings. On a phone the two tabs are a solid bar floating at the bottom of the screen, each with an icon, and the current tab is in the red-packet look. There is no router; `App` holds the current tab.
-- **Table pill** (`TablePill.tsx`): the capsule in the top bar with the seat and round coins, the win method ("By discard" or "Self-draw"), and the amount once the payout card scrolls away. Tapping a part scrolls to its control and rings it (`goToControl.ts`). Its ends are fully round on every screen (a softer 16px corner was tried on phones and dropped). The win part never has less than `px-1.5` of padding, even on the narrowest phone, so its label never touches the curved end.
+- **Navigation** (`AppHeader.tsx`): the top bar with `Calculate | Guide` and the stakes button, which opens Table settings. On a phone the two tabs are a solid bar floating at the bottom of the screen, each with an icon, and the current tab is in the red-packet look. `App` holds the current tab.
+- **Table pill** (`TablePill.tsx`): the capsule in the top bar with the seat and round coins, the win method ("By discard" or "Self-draw"), and the amount once the payout card scrolls away. Tapping a part scrolls to its control and rings it (`goToControl.ts`). Its ends are fully round on every screen. The win part never has less than `px-1.5` of padding, even on the narrowest phone, so its label never touches the curved end.
 - **Saved settings** (`hooks/useDeviceSettings.ts`, `lib/deviceSettings.ts`): stakes, tai limit, house rules and round wind live in `localStorage` (`mj_sg_settings_v1`). The round wind counts as one game: after 6 hours away, the app starts fresh (East round, East seat, empty hand).
 - **Crash and loading screens**: `ErrorBoundary.tsx` shows `CrashScreen.tsx`, a flipped table of tumbling tiles. The loading screen is in `index.html`, styled by `styles/flipped-table.css`.
 - **Offline**: a service worker precaches everything, so it works with no signal and installs to a home screen.
@@ -116,14 +116,14 @@ Six stakes presets plus Custom (two fields: "1 tai, each player" is what a playe
 | Guide card text, order or example | `rules/guide.ts` (`GUIDE_ENTRIES`; Ways to win order is `WAY_GROUPS`: similar cards side by side, the most common group and card first) | Tests score every example, so a wrong one fails |
 | A How to play card | `rules/guide.ts` (category `howToPlay`) and `how-to-play/howToPlayContent.ts` (order and groups) | Pictures in `guide/pictures/` |
 | Tiles pictured on a Guide card | `guide/pictures/LabelledTiles.tsx` | |
-| The step-by-step picture of *Drawing your tiles* | `guide/pictures/DealPicture.tsx`, wired in `how-to-play/HowToLine.tsx` | The diagram stays put with its arrows under it. The numbered steps (`how-to-play/StepList.tsx`, from `rules/guide.ts`) sit beside it, or under it on a phone, and are the description: the step shown is tinted, so the picture adds no text of its own beyond a colour key and a screen-reader line. Under reduced motion each step shows its final state. |
+| The step-by-step picture of *Drawing your tiles* | `guide/pictures/DealPicture.tsx`, wired in `how-to-play/HowToLine.tsx` | The diagram stays put with its arrows under it. The numbered steps (`how-to-play/StepList.tsx`, from `rules/guide.ts`) sit beside it, or under it on a phone, and are the description: the step shown is tinted, so the picture itself carries only a colour key and a screen-reader line. Under reduced motion each step shows its final state. |
 | The hint under the tiles | `build-hand/handAdvice.ts` | |
 | The compass | `build-hand/compass/`, `styles/compass.css` | `styles/compass.test.ts` |
 | The payout card's look | `styles/payout-card.css`, `features/calculator/payout/` | |
 | A colour, size, corner, shadow or spacing | `styles/palette.css` (value), `styles/theme.css` (class) | [Design system](#design-system); tests enforce it |
 | Shared text or panel styling | `lib/typography.ts`, `lib/surfaces.ts` | `lib/tokens.ts` if you add a token name |
 | Add a shadcn component | `npx shadcn@latest add <name>`, then restyle it in `components/ui/` | Change its `cn` import to `@/lib/utils`; `npm uninstall cn` if the CLI added that package |
-| Tile art or app icons | `scripts/process-tiles.py` (source renders aren't in the repo); `node scripts/make-icons.mjs` | |
+| Tile art or app icons | `scripts/process-tiles.py` (the source renders are kept outside the repo); `node scripts/make-icons.mjs` | |
 | A new screen | `features/<name>/` and a `Tab` in `App.tsx` | Only screens go in `features/`; shared pieces go in `components/` |
 | Deploy, offline or security policy | `.github/workflows/`, `vite.config.ts` | |
 
@@ -145,7 +145,7 @@ src/
   lib/              helpers: saved settings, animation, money, design roles
   styles/           CSS, plus the tests that guard it
   assets/           imported images (tile faces)
-  test/             helpers shared by tests; never tests themselves
+  test/             helpers shared by tests (the tests sit beside their code)
 ```
 
 **How a hand becomes a payout.** Taps go through a reducer (`build-hand/state/`, plain logic, tested without a browser) into `useCalculator`, which holds the calculator's state. It calls the rules and hands the result to the payout card, which only displays it. `rules` knows nothing about React.
@@ -182,7 +182,7 @@ flowchart LR
 
 ## The rules, as built
 
-`rules/` is the code form of these rules and the Guide is the plain-words form. Where a decision departs from a source, it is listed under [Decisions and non-goals](#decisions-and-non-goals).
+`rules/` is the code form of these rules and the Guide is the plain-words form. Where a decision departs from a source, it is listed under [Rule decisions](#rule-decisions).
 
 **Table settings**
 - **Stakes** (non-shooter / self-draw, at 1 tai): `10¢/20¢`, `20¢/40¢`, `30¢/60¢` (San Liu Ban, a rounded 3/6 table), **`50¢/$1` (default)**, `$1/$2`, `$2/$4`, or custom whole-cent amounts.
@@ -194,9 +194,9 @@ flowchart LR
 - `evaluateHand` tries every legal reading and takes the highest tai. The last tile added is the winning tile.
 - Patterns and bonus tiles add up, then the total is capped at Max tai. Big hands keep their own value but are capped like any other.
 - **Ping Hu** needs a pair that isn't your seat wind or a dragon, and on a discard win a two-sided wait.
-- **Zi Mo** adds 1 tai, and **Men Qing** adds 1 if you took no discard, when it is switched on. Gangs and the dealer add none.
-- Composite hands don't double count: Three Lesser Scholars and Four Lesser Blessings are 2 tai each, and a one-colour flower set is 2. Each animal is +1.
-- **Seven Pairs** wins only by self-draw (pairs can't be claimed). **Hidden Treasure** needs a self-draw. Pongpong doesn't count alongside terminals. Thirteen Wonders and Eight Flowers pay as a self-draw. Three Great Scholars is an instant win when all three dragons are declared.
+- **Zi Mo** adds 1 tai, and **Men Qing** adds 1 more on a self-draw win where you took no discard all hand (a Concealed Gang is fine), when it is switched on.
+- Composite hands score once: Three Lesser Scholars and Four Lesser Blessings are 2 tai each, and a one-colour flower set is 2. Each animal is +1.
+- **Seven Pairs** and **Hidden Treasure** are self-draw hands. A hand of 1's and 9's scores as its own hand, with Pongpong Hu folded in. Thirteen Wonders and Eight Flowers pay as a self-draw. Three Great Scholars is an instant win when all three dragons are declared.
 
 **Who pays** (`settlement.ts`; `u` and `s` are explained under Money above):
 
@@ -226,9 +226,9 @@ flowchart TD
 
 ## Design system
 
-The look is **Lacquer & Jade**: colours and materials from a mahjong table (bone tiles, jade backs, cinnabar, brass, black lacquer), with no emoji. Fonts are Bricolage Grotesque for titles and amounts and Figtree for everything else, plus one font for all Chinese text (`--font-family-chinese`).
+The look is **Lacquer & Jade**: colours and materials from a mahjong table (bone tiles, jade backs, cinnabar, brass, black lacquer). Fonts are Bricolage Grotesque for titles and amounts and Figtree for everything else, plus one font for all Chinese text (`--font-family-chinese`).
 
-The app uses Tailwind v4 (without its Preflight reset; `base.css` is the reset) and shadcn/ui.
+The app uses Tailwind v4 (its Preflight reset is replaced by `base.css`) and shadcn/ui.
 
 Every visual value is defined once, in layers, and **a test fails if code bypasses them**:
 
@@ -270,9 +270,9 @@ Guide text and example hands are data in `rules/guide.ts`, one `GuideEntry` per 
 
 `guideEntry(id)` returns `undefined` for an unknown id; `requireGuideEntry(id)` throws, for ids written in code.
 
-**Writing style.** Write for a beginner, in plain everyday words. Use sentence case and British spelling, and the Singapore terms with the Chinese beside them where it helps match a tile. Hand names keep Title Case. Say what to do and why it helps. Don't repeat what the closed card already says. Error messages say what happened and how to fix it, and never use a modal. Order cards by how often a player meets them.
+**Writing style.** Write for a beginner, in plain everyday words. Use sentence case and British spelling, and the Singapore terms with the Chinese beside them where it helps match a tile. Hand names keep Title Case. Say what to do and why it helps. Don't repeat what the closed card already says. Error messages say what happened and how to fix it, and appear in place on the screen. Keep similar cards together, with the most common group and card first.
 
-**Moving between screens and cards.** A link is followed where the reader is, never by building a page again: a *See also*, *Why?* or *See rule* link updates the Guide in place (`GuidePage` follows `focusRuleId`, and `focusTaps` makes a second tap on the same card count): it switches tab if the card is on the other one, opens the card (what was open stays open), marks it, and glides to the top of a card, or the middle of a short How to play line, with `glideTo` in `lib/motion.ts`. That glide is longer for longer trips, cuts across most of a very long one, and needs scroll anchoring off, which `App.tsx` does on the Guide: a card opening above the reader would otherwise nudge the page and cancel the glide. A change of screen starts at the top (`startAtTop`), and the Guide's *Set your stakes / tai limit / who pays* buttons glide to that one setting in Table settings, which is tinted for a moment (`focus` and `data-setting` on `TableSettingsPage`). Check a change to any of this in the browser, link by link: measure the scroll per frame, and check the target is open, marked and in view.
+**Moving between screens and cards.** A link is followed where the reader is, by updating the page in place: a *See also*, *Why?* or *See rule* link updates the Guide in place (`GuidePage` follows `focusRuleId`, and `focusTaps` makes a second tap on the same card count): it switches tab if the card is on the other one, opens the card (what was open stays open), marks it, and glides to the top of a card, or the middle of a short How to play line, with `glideTo` in `lib/motion.ts`. That glide is longer for longer trips, cuts across most of a very long one, and needs scroll anchoring off, which `App.tsx` does on the Guide: a card opening above the reader would otherwise nudge the page and cancel the glide. A change of screen starts at the top (`startAtTop`), and the Guide's *Set your stakes / tai limit / who pays* buttons glide to that one setting in Table settings, which is tinted for a moment (`focus` and `data-setting` on `TableSettingsPage`). Check a change to any of this in the browser, link by link: measure the scroll per frame, and check the target is open, marked and in view.
 
 **Wording rules for guide text, and for every other line the app shows** (hints, notes, switches, Table settings). Leave nothing to guess: say what “it”, “this” and “the third one” mean, say which end, which way and where on screen (“on the red card”, “in Build hand”), and give numbers (“+1 tai”, “19 stacks”). Name the thing instead of writing a bare “it”, “this” or “any” (“Go for this hand when…”, not “Try it when…”; “any flower or animal in your starting tiles”, not “any in your first tiles”). Use one phrase for one idea: *starting tiles* are the 13 each player holds once the deal is done, before any flower or animal is replaced (defined in *Drawing your tiles*, and spelled out in brackets wherever a rule depends on it, as An Yao does), and a set is *laid face up*, never “shown”. A pinyin term (Ping Hu, Smelly Ping Hu, Pongpong Hu, Zi Mo, Men Qing, An Yao, Chi, Pong, Gang) always has its Chinese beside it in running text, and `rules/guide.test.ts` checks that in the Guide; a card's *See also* button carries the card's Chinese too. The flower and animal pair payouts are *bites* (咬到); 吃 is only ever Chi. Words a reader must not miss go between `**` and `**` (`WithChinese` renders them bold, and search ignores the marks): use it for directions (**clockwise**, **anticlockwise**, **left**, **right**) and for words like **only** and **any**, and not for whole sentences. Every *See also* link carries a `why`, a line of 90 characters or fewer, and `rules/guide.test.ts` fails without one. A rule that has a direction, such as how tiles come off the wall, says it in the steps themselves, not only in the summary.
 
@@ -292,9 +292,9 @@ Six guard tests in `src/styles/` (`colours`, `typography`, `spacing`, `compass`,
 
 ## Build and deploy
 
-- **Dependency security:** `package.json` pins `glob` to 15.0.3 with an npm `overrides` entry, because `workbox-build` (the offline service worker, build time only) asks for a `glob` 11 that has two advisories, and npm's own suggested fix is to downgrade `workbox-build`. After a `vite-plugin-pwa` update that brings a patched `glob`, try removing the override and run `npm audit` and `npm run build` (the precache list must still have the same files). Dependabot opens update pull requests weekly (`.github/dependabot.yml`); GitHub's own *Dependabot alerts* are a repository setting, not a file in the repo.
-- **Publishing:** a push to `main` runs `deploy.yml`, which builds with the Pages base path and publishes `dist/`. `checks.yml` runs on every push and pull request: format, lint, build, coverage, and `npm audit` (high or worse). Dependabot proposes updates weekly.
-- **Security policy:** GitHub Pages can't send headers, so a plugin in `vite.config.ts` adds a content security policy to the page: own files only, inline styles allowed, no inline scripts. Adding an outside resource means editing it.
+- **Dependency security:** `package.json` pins `glob` to 15.0.3 with an npm `overrides` entry, because `workbox-build` (the offline service worker, build time only) asks for a `glob` 11 that has two advisories, and npm's own suggested fix is to downgrade `workbox-build`. After a `vite-plugin-pwa` update that brings a patched `glob`, try removing the override and run `npm audit` and `npm run build` (the precache list must still have the same files). GitHub's own *Dependabot alerts* are a repository setting, not a file in the repo.
+- **Publishing:** a push to `main` runs `deploy.yml`, which builds with the Pages base path and publishes `dist/`. `checks.yml` runs on every push and pull request: format, lint, build, coverage, and `npm audit` (high or worse). Dependabot opens update pull requests weekly (`.github/dependabot.yml`).
+- **Security policy:** GitHub Pages can't send headers, so a plugin in `vite.config.ts` adds a content security policy to the page: own files only, with inline styles allowed. Adding an outside resource means editing it.
 - **React Compiler:** the build memoizes components automatically (`babel-plugin-react-compiler`, set up in `vite.config.ts`), so a tap re-renders only what changed. It is off under Vitest, because coverage would count the branches it adds and fail the floors. Two rules follow: a component must not rely on being redrawn to notice something outside its own props (`SlidingThumb` takes `choice` for this), and state only one component uses stays in that component (`Receipt` in `CalculatorPage.tsx` holds whether the receipt is open), not in `useCalculator`. A change to either is checked in the browser at 4× CPU slowdown with the frame timings, not only by the tests.
 - **Offline:** the service worker updates itself on the next visit and precaches the bundle, latin fonts and art.
 - **Assets:** images the code imports go in `src/assets` (hashed names, so nothing goes stale). `public/` is only for files that must keep their name: `favicon.svg` and `icons/`.
@@ -305,20 +305,16 @@ Six guard tests in `src/styles/` (`colours`, `typography`, `spacing`, `compass`,
 
 - **Tests first.** Write the failing test, then the change.
 - **Check a rule against its sources and cite one** (see [The rules, as built](#the-rules-as-built)). Don't guess niche rules.
-- **Ask before adding** anything listed under [Decisions and non-goals](#decisions-and-non-goals).
+- **Ask before changing** a choice listed under [Rule decisions](#rule-decisions).
 - **Say so when you depart from a tool's standard** (Tailwind, shadcn, Vite, React) and why, instead of doing it quietly.
 - **Update this file** in the same change whenever behaviour, structure or a decision changes.
 - **Git:** commit only when asked, and push only `main`, never `--all`.
 
-## Decisions and non-goals
+## Rule decisions
 
-**Out of scope:** a multi-hand ledger or wind-rotation tracking, other rule variants, a per-tai stakes editor, 0-tai "chicken" hands, three-player mahjong, Joker tiles, camera input, native apps, accounts and sync.
+Choices made where the sources differ or the rules leave room:
 
-**Found in sources and left out on purpose** (ask before adding): +1 for a last-tile or replacement-tile win, pay-all (*bao*) liability, Heavenly, Earthly, All Green and Nine Gates hands, minimum-tai options of 0 to 3, and the dealer-doubling variant.
-
-**Decided:**
-- All four animals count as two pairs, not a third payout.
+- All four animals count as two pairs.
 - Four Lesser Blessings stacks with Half Colour.
 - Another seat's flower pair is always paid (some rule sets make it optional).
-- San Liu Ban is the rounded 30/60 table, not a whole-dollar one.
-- *Good to know* appears in the Guide only where it adds something the card doesn't say.
+- San Liu Ban is the rounded 30/60 table.
