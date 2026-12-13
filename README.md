@@ -80,4 +80,8 @@ It is built with React, TypeScript, Vite and Tailwind CSS. To run the tests, use
 
 ## Feedback
 
-Found a wrong payout or a rule that is unclear? [Open an issue](https://github.com/YehSweeKhim/Mahjong-SG-Calculator/issues).
+Found a wrong payout or a rule that is unclear? [Open an issue](https://github.com/YehSweeKhim/MahjongSG-Calculator/issues).
+
+## License
+
+All rights reserved. See [LICENSE](LICENSE).
