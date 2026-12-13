@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="172" height="40" viewBox="0 0 172 40" role="img" aria-label="Open the app">
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a8301f"/>
+      <stop offset="1" stop-color="#8f231b"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="170" height="38" rx="19" fill="url(#red)" stroke="#d4a63f" stroke-width="1.2"/>
+  <!-- a little Circles tile -->
+  <g transform="translate(14 9)">
+    <rect x="0" y="2" width="17" height="22" rx="3.5" fill="#d9c9a6"/>
+    <rect x="0" y="0" width="17" height="21" rx="3.5" fill="#fbf6e6"/>
+    <circle cx="8.5" cy="5.6" r="2.6" fill="#1f7a4a"/>
+    <circle cx="5" cy="14.4" r="2.6" fill="#b3261e"/>
+    <circle cx="12" cy="14.4" r="2.6" fill="#2b4f9e"/>
+  </g>
+  <text x="42" y="25.5" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700" fill="#f3d88e">Open the app</text>
+</svg>
