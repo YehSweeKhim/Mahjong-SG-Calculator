@@ -811,46 +811,42 @@ export const GUIDE_ENTRIES: readonly GuideEntry[] = [
 const BY_ID = new Map(GUIDE_ENTRIES.flatMap((entry) => [entry.ruleId, ...(entry.alsoIds ?? [])].map((id) => [id, entry] as const)));
 
 /**
- * The order the Guide lists ways to win: what comes up most often first, the rare limit hands last. Ping Hu and
- * Half Colour as the most common wins, and the odds on Full Colour (1 in 32), Robbing the Gang (1 in 320), Thirteen
- * Wonders (1 in 2,464) and Four Great Blessings (1 in 57,856), are from Seedly's Singapore mahjong guide
- * (blog.seedly.sg/mahjong-probability-guide-singapore). The rest is ordered by how often a hand comes up in play,
- * which is judgment, and by how hard it is to collect.
+ * The order the Guide lists ways to win: similar cards side by side, so they are easy to compare, the most common group
+ * first and the most common card first within each group. The odds on Full Colour (1 in 32), Robbing the Gang (1 in 320),
+ * Thirteen Wonders (1 in 2,464), All Honours (once every 5,200 rounds) and Four Great Blessings (1 in 57,856), and Ping Hu
+ * and Half Colour as the most common wins, are from Seedly's Singapore mahjong guide
+ * (blog.seedly.sg/mahjong-probability-guide-singapore). Pongpong Hu is put ahead of Half Colour from experience of play:
+ * Seedly gives no figure for it. The rest is judgment of how often a hand comes up, and how hard it is to collect.
  */
-const COMMON_FIRST = [
-  // in nearly every game: the most common wins, and what comes with the play itself
-  'ping-hu',
-  'half-colour',
-  'zi-mo',
-  'seat-flower',
-  'animal',
-  'dragon-pong',
-  'seat-wind',
-  'pongpong-hu',
-  'gang-payout',
-  'men-qing',
-  // now and then
-  'flower-pair',
-  'animal-pair',
-  'full-colour', // 1 in 32 (Seedly)
-  'half-terminals',
-  'seven-pairs',
-  'three-lesser-scholars',
-  'four-lesser-blessings',
-  // rare
-  'robbing-the-gang', // 1 in 320
-  'terminals',
-  'three-great-scholars',
-  'hidden-treasure',
-  'all-honours',
-  'thirteen-wonders', // 1 in 2,464
-  'eighteen-arhats',
-  'eight-flowers',
-  'four-great-blessings', // 1 in 57,856
-];
+const WAY_GROUPS = [
+  // sets of any tiles
+  ['ping-hu', 'pongpong-hu', 'hidden-treasure'],
+  // one suit
+  ['half-colour', 'full-colour'],
+  // how you won
+  ['zi-mo', 'men-qing'],
+  // gangs, then flowers, then animals: the order the instant payouts come up in (a flower pair pays on any of four numbers, so it
+  // comes up more than an animal pair). A Gang is far more common than robbing one
+  ['gang-payout', 'robbing-the-gang', 'eighteen-arhats'],
+  ['seat-flower', 'flower-pair', 'eight-flowers'],
+  ['animal', 'animal-pair'],
+  // the plain dragon and wind Pongs, then the hands made of dragons and of winds (lesser before great), then All Honours,
+  // made of both
+  [
+    'dragon-pong',
+    'seat-wind',
+    'three-lesser-scholars',
+    'three-great-scholars',
+    'four-lesser-blessings',
+    'four-great-blessings', // 1 in 57,856 (Seedly)
+    'all-honours', // once every 5,200 rounds (Seedly)
+  ],
+  // the rare ones last: Seven Pairs, then the hands of 1's and 9's, with Thirteen Wonders (1 in 2,464), which is made of them
+  ['seven-pairs', 'half-terminals', 'terminals', 'thirteen-wonders'],
+] as const;
 
 /** Every way to win, in the order the Guide lists them */
-export const WAYS_TO_WIN: readonly GuideEntry[] = COMMON_FIRST.map((id) => requireGuideEntry(id));
+export const WAYS_TO_WIN: readonly GuideEntry[] = WAY_GROUPS.flat().map((id) => requireGuideEntry(id));
 
 /** The Guide entry for a rule id, as on a tai line. */
 export function guideEntry(ruleId: string): GuideEntry | undefined {

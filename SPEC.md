@@ -90,7 +90,7 @@ Six stakes presets plus Custom (two fields: "1 tai, each player" is what a playe
 
 ### Guide (`features/guide/`)
 
-- **Ways to win**: cards ordered from most to least common, filtered `All | Winning hands | Bonus tai | Paid instantly`. A closed card reads in this order: the tai badge, name and Chinese name; a plain summary; the tiles that show it (a full hand always headed *Example hand*, or tile pictures that caption their own groups; Ping Hu, Full Colour and Half Colour also show the same hand with one thing changed); then any *Important* condition. An open card adds how to get it, *Good to know*, *See also* links and **Load in calculator**, which loads an example that scores only that rule, in its own seat and round, without touching your saved round.
+- **Ways to win**: cards grouped by theme, the most common group and card first, filtered `All | Winning hands | Bonus tai | Paid instantly`. A closed card reads in this order: the tai badge, name and Chinese name; a plain summary; the tiles that show it (a full hand always headed *Example hand*, or tile pictures that caption their own groups; Ping Hu, Full Colour and Half Colour also show the same hand with one thing changed); then any *Important* condition. An open card adds how to get it, *Good to know*, *See also* links and **Load in calculator**, which loads an example that scores only that rule, in its own seat and round, without touching your saved round.
 - **How to play**: grouped cards (Before you start, On your turn, Winning, Next hand) with pictures and buttons to the screen a line talks about.
 - **Search** matches English, Chinese and tai values; cards that only mention the term are listed separately.
 - A *See rule* link in the calculator opens the Guide on that entry.
@@ -113,7 +113,7 @@ Six stakes presets plus Custom (two fields: "1 tai, each player" is what a playe
 | A stakes preset, tai limit or house-rule default | `rules/tableSettings.ts` | Saved settings must still load (`lib/deviceSettings.ts`) |
 | How settings are saved, or when a new game starts | `hooks/useDeviceSettings.ts`, `lib/deviceSettings.ts` | `hooks/useDeviceSettings.test.ts` |
 | A new house rule | `HouseRules` in `tableSettings.ts`, where it applies in `evaluateHand.ts` or `settlement.ts`, a row in `TableSettingsPage.tsx` | A test in the matching `rules/*.test.ts` |
-| Guide card text, order or example | `rules/guide.ts` (`GUIDE_ENTRIES`; Ways to win order is `COMMON_FIRST`) | Tests score every example, so a wrong one fails |
+| Guide card text, order or example | `rules/guide.ts` (`GUIDE_ENTRIES`; Ways to win order is `WAY_GROUPS`: similar cards side by side, the most common group and card first) | Tests score every example, so a wrong one fails |
 | A How to play card | `rules/guide.ts` (category `howToPlay`) and `how-to-play/howToPlayContent.ts` (order and groups) | Pictures in `guide/pictures/` |
 | Tiles pictured on a Guide card | `guide/pictures/LabelledTiles.tsx` | |
 | The step-by-step picture of *Drawing your tiles* | `guide/pictures/DealPicture.tsx`, wired in `how-to-play/HowToLine.tsx` | The diagram stays put with its arrows under it. The numbered steps (`how-to-play/StepList.tsx`, from `rules/guide.ts`) sit beside it, or under it on a phone, and are the description: the step shown is tinted, so the picture adds no text of its own beyond a colour key and a screen-reader line. Under reduced motion each step shows its final state. |
@@ -261,7 +261,7 @@ Guide text and example hands are data in `rules/guide.ts`, one `GuideEntry` per 
 | --- | --- |
 | `name`, `localTerm`, `badge`, `summary` | On the closed card |
 | `mustKnow` | On the closed card, as an *Important* block |
-| `howToGet`, `watchOut` | On the open card (`watchOut` appears as *Good to know*, and must add something the summary doesn't) |
+| `howToGet`, `watchOut` | On the open card (`watchOut` appears as *Good to know*, and must add something the summary doesn't; one case per line, shown as bullets when there are several and as a plain sentence when there is one) |
 | `related`, `tips` | As *See also* links, each `{ id, why }` with a line saying why to look, and tip boxes |
 | `example` | Loaded by **Load in calculator**; tests score it |
 | `contrasts` | The example again with one thing changed, each shown under it with what it is worth: Ping Hu with a flower is Smelly Ping Hu (1 tai); Full and Half Colour as all Pongs add Pongpong Hu. Tests score each one |

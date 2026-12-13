@@ -755,6 +755,20 @@ describe('The Guide', () => {
     expect(pingHuCard().getByText('Good to know')).toBeVisible();
   });
 
+  it('lists the cases in Good to know as bullets when there is more than one, and keeps a single one as a sentence', async () => {
+    const user = userEvent.setup();
+    open();
+    await openGuide(user);
+    const goodToKnow = (name: RegExp) =>
+      within(row(name).closest('[data-slot="accordion-item"]') as HTMLElement).getByText('Good to know').parentElement as HTMLElement;
+
+    await user.click(row(/^4 tai\s*Ping Hu\s*平胡/));
+    await user.click(row(/^\+1 tai\s*Zi Mo/));
+
+    expect(within(goodToKnow(/^4 tai\s*Ping Hu\s*平胡/)).getAllByRole('listitem').length).toBeGreaterThan(1);
+    expect(within(goodToKnow(/^\+1 tai\s*Zi Mo/)).queryByRole('listitem')).not.toBeInTheDocument();
+  });
+
   it('opens and closes from anywhere on the card, not just its title', async () => {
     const user = userEvent.setup();
     open();

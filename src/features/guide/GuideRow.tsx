@@ -27,6 +27,7 @@ interface RowProps {
 /** One way to win: its card, which opens to how to get it and what else is good to know */
 export function GuideRow({ entry, highlighted, onToggle, onLoad, onOpenRule, switchedOff }: RowProps) {
   const { ruleId, name, localTerm, badge, houseRule, mustKnow, summary, howToGet, watchOut, tips, related, example, contrasts } = entry;
+  const cases = watchOut.split('\n').filter(Boolean);
   const row = useRef<HTMLDivElement>(null);
   return (
     <AccordionItem
@@ -123,10 +124,20 @@ export function GuideRow({ entry, highlighted, onToggle, onLoad, onOpenRule, swi
           )}
           <div>
             <strong className="font-bold">Good to know</strong>
-            {/* Each case on its own line */}
-            <p className="mt-0.5 whitespace-pre-line text-muted-foreground">
-              <WithChinese>{watchOut}</WithChinese>
-            </p>
+            {/* Each case on its own line: bullets when there are several, a plain sentence for one */}
+            {cases.length > 1 ? (
+              <ul className="mt-0.5 list-disc space-y-0.5 pl-5 text-muted-foreground marker:text-muted-foreground/60">
+                {cases.map((line) => (
+                  <li key={line}>
+                    <WithChinese>{line}</WithChinese>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-0.5 text-muted-foreground">
+                <WithChinese>{watchOut}</WithChinese>
+              </p>
+            )}
           </div>
         </div>
         {/* Read how to get it, then try it: the button comes before the tips, and before See also, which leads away from the card */}

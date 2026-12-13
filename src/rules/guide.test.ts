@@ -68,18 +68,41 @@ describe('the Guide catalog', () => {
         .map((e) => e.ruleId)
         .sort(),
     );
-    // what comes up in nearly every game first: Ping Hu and Half Colour are the most common wins (Seedly), and flowers,
-    // animals and a Zi Mo come with the play itself
-    expect(ids.slice(0, 6)).toEqual(['ping-hu', 'half-colour', 'zi-mo', 'seat-flower', 'animal', 'dragon-pong']);
+    // the most common wins first: Ping Hu, then Pongpong Hu (Seedly: Ping Hu and Half Colour are the most common)
+    expect(ids.slice(0, 2)).toEqual(['ping-hu', 'pongpong-hu']);
     const before = (a: string, b: string) => expect(ids.indexOf(a), `${a} before ${b}`).toBeLessThan(ids.indexOf(b));
+    before('pongpong-hu', 'half-colour'); // the owner's experience of play: no source ranks the two
     before('half-colour', 'full-colour'); // 1 in 32 for a Pure Suit (Seedly)
     before('full-colour', 'robbing-the-gang'); // 1 in 320
     before('robbing-the-gang', 'thirteen-wonders'); // 1 in 2,464
     before('pongpong-hu', 'three-great-scholars');
     before('seven-pairs', 'thirteen-wonders');
+    // within a group, the more common first
+    before('three-lesser-scholars', 'three-great-scholars');
+    before('four-lesser-blessings', 'four-great-blessings'); // 1 in 57,856 (Seedly)
     before('gang-payout', 'eighteen-arhats');
-    // the rarest of all, 1 in 57,856, is last
-    expect(ids.at(-1)).toBe('four-great-blessings');
+  });
+
+  it('keeps similar cards next to each other, so they are easy to compare', () => {
+    const ids = WAYS_TO_WIN.map((e) => e.ruleId);
+    const together = (...group: string[]) => {
+      const at = group.map((id) => ids.indexOf(id)).sort((a, b) => a - b);
+      expect(at.at(-1)! - at[0]!, `${group.join(', ')} are side by side`).toBe(group.length - 1);
+    };
+    together('ping-hu', 'pongpong-hu', 'hidden-treasure');
+    together('half-colour', 'full-colour');
+    together('zi-mo', 'men-qing');
+    together('seat-flower', 'flower-pair', 'eight-flowers');
+    together('animal', 'animal-pair');
+    together('gang-payout', 'robbing-the-gang', 'eighteen-arhats'); // a Gang is far more common than robbing one
+    together('dragon-pong', 'seat-wind'); // the two plain 1-tai Pongs
+    together('three-lesser-scholars', 'three-great-scholars'); // the dragon hands
+    together('four-lesser-blessings', 'four-great-blessings'); // the wind hands
+    together('four-great-blessings', 'all-honours'); // the hand made of both comes last
+    expect(ids.indexOf('seat-wind') + 1, 'the dragon hands follow the plain Pongs').toBe(ids.indexOf('three-lesser-scholars'));
+    // the rare ones last: Seven Pairs, the 1's and 9's hands, then Thirteen Wonders, which is made of them
+    together('seven-pairs', 'half-terminals', 'terminals', 'thirteen-wonders');
+    expect(ids.at(-1)).toBe('thirteen-wonders');
   });
 
   it('puts what is related into one card, which still answers to the ids the scoring gives its tai lines', () => {
