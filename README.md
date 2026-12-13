@@ -1,14 +1,16 @@
 <div align="center">
 
+<img src=".github/readme/banner.svg" width="100%" alt="">
+
 # Singapore Mahjong Calculator: Tap Your Tiles, See What Everyone Pays
 
-### Mahjong SG adds up the points for your hand and turns them into dollars, then explains every way to win.
+### Add up the points for your hand, see what each player pays, and learn new ways to win from the built-in guide.
 
 <a href="https://mahjongsgcalculator.sweekhim.me/"><img src=".github/readme/open-the-app.svg" alt="Open the app" width="172"></a>
 
 <table>
   <tr>
-    <td><img src=".github/readme/calculator.webp" alt="The calculator after a winning hand: 4 tai, you collect $24.00, each player pays $8.00" width="250"></td>
+    <td><img src=".github/readme/demo.gif" alt="Animation: tiles are tapped into the hand, the payout card updates, switching to Self-draw gives 4 tai and $24.00, and See who pays shows each player's share" width="250"></td>
     <td><img src=".github/readme/guide.webp" alt="The Guide, with the Dragon Pong card open: tiles, how to get it, and links to related hands" width="250"></td>
     <td><img src=".github/readme/settings.webp" alt="Table settings: stakes, tai limit, and what each player pays at every tai" width="250"></td>
   </tr>
@@ -19,13 +21,13 @@
   </tr>
 </table>
 
-</div>
-
 [What it does](#what-it-does) · [How to use it](#how-to-use-it) · [Use it on your phone](#use-it-on-your-phone) · [FAQ](#faq) · [Run it yourself](#run-it-yourself) · [Feedback](#feedback)
+
+</div>
 
 ## What it does
 
-After a hand of Singapore Mahjong, the table has to count the winner's tai (the points a hand scores), apply the limit you agreed, add the instant payouts for gangs, animals and flowers, and turn it all into dollars. Mahjong SG does this for you, and shows how it got the number. It keeps no running score: each hand stands alone.
+After a hand of Singapore Mahjong, the table has to count the winner's tai (the points a hand scores), apply the limit you agreed, add the instant payouts for gangs, animals and flowers, and work out how much each player pays. The calculator does this for you, and shows how it got the number. It keeps no running score: each hand stands alone.
 
 - **Build hand:** tap your tiles, and the app finds the highest-scoring way to read them. It tells you when the tiles are not yet a win, and why.
 - **Quick tai:** if your table has already agreed the tai, pick the number and the instant payouts instead.
