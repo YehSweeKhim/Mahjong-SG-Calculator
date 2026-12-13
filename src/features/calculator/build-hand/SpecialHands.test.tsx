@@ -109,14 +109,14 @@ describe('Seven Pairs on screen', () => {
 });
 
 describe('The big hands on screen', () => {
-  it('Thirteen Wonders is 13 tai: paid at the table limit, capped from 13', async () => {
+  it('Thirteen Wonders is 13 tai: paid at the table limit, with the limit reached', async () => {
     const user = userEvent.setup();
     open();
 
     await addTiles(user, THIRTEEN_WONDERS);
 
     expect(within(payoutRegion()).getByText('5 tai')).toBeInTheDocument();
-    expect(within(payoutRegion()).getByText('capped from 13')).toBeInTheDocument();
+    expect(within(payoutRegion()).getByText('tai limit reached')).toBeInTheDocument();
     // paid as a self-draw even on a discard: 5 tai is $16 from each of the three
     expect(payoutAmount()).toBe('$48.00');
   });

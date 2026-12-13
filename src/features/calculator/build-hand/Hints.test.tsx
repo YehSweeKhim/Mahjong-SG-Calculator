@@ -8,13 +8,17 @@ import { addTiles, openTableSettings, type User } from '@/test/test-utils';
 const flowers = () => screen.getByRole('region', { name: 'Flowers & animals' });
 const picker = () => screen.getByRole('region', { name: /^Add a / });
 const mode = (user: User, name: string) => user.click(within(picker()).getByRole('tab', { name }));
-const PAIRS = /Paid instantly: both your flowers \(the 1s\), four flowers of one colour, cat with rat, or rooster with centipede/;
+const PAIRS =
+  /Paid instantly: both flowers numbered 1 \(your seat’s number\), all four flowers of one colour, cat with rat, or rooster with centipede/;
 const PING_HU = /Any flower or animal drops Ping Hu \(平胡\) from 4 tai to 1/;
-const MEN_QING = /Claiming a discard for this loses your Men Qing \(门清\) bonus/;
+const MEN_QING = /rules out Men Qing 门清 \(\+1 tai\)/;
 /** A hint by its whole line: the Chinese sits in its own span */
 const hint = (words: RegExp) => (_: string, element: Element | null) => element?.tagName === 'P' && words.test(element.textContent ?? '');
 /** The tests load no CSS, so go by the class that hides it */
-const showing = (words = MEN_QING) => !within(picker()).getByText(hint(words)).classList.contains('invisible');
+const showing = (words = MEN_QING) =>
+  within(picker())
+    .queryAllByText(hint(words))
+    .some((line) => !line.classList.contains('invisible'));
 const CONCEALED = /Drew all four yourself\? Use Concealed Gang/;
 
 async function chi(user: User, run: string) {
@@ -35,7 +39,7 @@ describe('Hints while building a hand', () => {
 
     await user.click(screen.getByRole('radio', { name: /West/ }));
 
-    expect(within(flowers()).getByText(hint(/both your flowers \(the 3s\)/))).toBeVisible();
+    expect(within(flowers()).getByText(hint(/both flowers numbered 3 \(your seat’s number\)/))).toBeVisible();
   });
 
   it('warns about Ping Hu once you have two Chis and a flower or animal', async () => {
@@ -83,7 +87,7 @@ describe('Hints while building a hand', () => {
     await user.click(screen.getByRole('button', { name: 'Calculate' }));
     await mode(user, 'Pong');
 
-    expect(within(picker()).queryByText(hint(MEN_QING))).not.toBeInTheDocument();
+    expect(within(picker()).queryAllByText(hint(MEN_QING))).toHaveLength(0);
   });
 
   it('while adding a Gang, says a concealed one pays double', async () => {
@@ -95,6 +99,21 @@ describe('Hints while building a hand', () => {
 
     expect(showing(CONCEALED)).toBe(true);
     expect(showing()).toBe(false);
+  });
+
+  it.each([
+    ['Chi', /Tap the lowest tile of the run you took: a 3 adds 3-4-5/],
+    ['Pong', /Tap the tile you made three of/],
+    ['Gang', /Tap the tile you made four of/],
+    ['Concealed Gang', /Tap the tile you drew all four of/],
+  ])('while adding a %s, says what a tap does', async (name, words) => {
+    const user = userEvent.setup();
+    render(<App storage={createMemoryStorage()} />);
+    expect(showing(words)).toBe(false);
+
+    await mode(user, name);
+
+    expect(showing(words)).toBe(true);
   });
 
   it('points out the hand you are close to as you add tiles', async () => {

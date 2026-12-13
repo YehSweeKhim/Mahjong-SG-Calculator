@@ -62,7 +62,7 @@ export function PendingPayoutCard({
           <>
             <p className="payout-amount pending-amount">{tilesToGo} to go</p>
             <p className="payout-headline">
-              {empty ? 'Add your 14 tiles to see how much you win.' : 'Add the rest to see how much you win.'}
+              {empty ? 'Add your 14 tiles to see how much you win.' : 'Add the remaining tiles to see how much you win.'}
             </p>
           </>
         ) : (

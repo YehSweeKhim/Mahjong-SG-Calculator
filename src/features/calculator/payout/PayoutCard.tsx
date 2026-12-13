@@ -52,7 +52,7 @@ const SETTLEMENT_COPY: Record<
   everyonePays: {
     // All three pay, so naming only the shooter's share read as if that were all you got
     headline: (each, others) => `Shooter pays ${each}, the other two ${others} each`,
-    winnerNote: () => 'From the shooter and the table',
+    winnerNote: () => 'From the shooter and the other two players',
     payerNote: { shooter: () => 'Threw your winning tile, so pays more', otherPlayers: (p) => `${formatMoney(p.centsEach)} each` },
   },
   selfDraw: {
@@ -111,7 +111,7 @@ export function PayoutCard({
         <div className="payout-meta">
           {winToggle}
           <span className="tai-chip-row">
-            {capped && <span className="capped-note">capped from {uncappedTai}</span>}
+            {capped && <span className="capped-note">tai limit reached</span>}
             <span className="tai-chip pill-pop" key={payout.tai}>
               {payout.tai} tai
             </span>

@@ -14,7 +14,7 @@ export function handAdvice(tiles: readonly TileId[], sets: readonly DeclaredSet[
   if (tiles.length >= concealedTilesNeeded(sets)) return undefined;
   const pairs = new Set(tiles.filter((tile) => tiles.indexOf(tile) !== tiles.lastIndexOf(tile))).size;
   if (playsSevenPairs && sets.length === 0 && pairs >= 5)
-    return `You have ${pairs} pairs. Seven different pairs wins with Seven Pairs: 2 tai`;
+    return `You have ${pairs} pairs. Seven different pairs win as Seven Pairs, worth 2 tai.`;
 
   const all = [...tiles, ...sets.flatMap(declaredSetTiles)];
   if (all.length < 8) return undefined;
@@ -24,6 +24,6 @@ export function handAdvice(tiles: readonly TileId[], sets: readonly DeclaredSet[
   // Mostly one suit: at most two tiles of the others to get rid of
   if (most.count < 6 || suited - most.count > 2) return undefined;
   return most.count === all.length
-    ? `All ${most.name} so far. Stick to them for Full Colour: 4 tai`
-    : `Mostly ${most.name}? One suit with winds or dragons is Half Colour: 2 tai`;
+    ? `All ${most.name} so far. Keep every tile in that suit, with no winds or dragons, for Full Colour: 4 tai.`
+    : `Mostly ${most.name}. One suit plus winds or dragons is Half Colour: 2 tai.`;
 }

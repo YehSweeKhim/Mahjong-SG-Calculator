@@ -1,3 +1,4 @@
+import { startAtTop } from '@/lib/motion';
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { GuideExample } from '@/rules';
@@ -38,19 +39,33 @@ export function App({ storage }: AppProps) {
   const payoutOffscreen = useOffscreen(payoutCard);
   // The rule a Why? or See rule link asked for, so the Guide opens on it; a visit from the nav asks for none
   const [guideRule, setGuideRule] = useState<string>();
+  // How many links have been tapped: a second tap on the card that is already marked still takes you to it
+  const [guideTaps, setGuideTaps] = useState(0);
+  const [settingsFocus, setSettingsFocus] = useState<{ id: string; taps: number }>();
   // A page fades in when you change to it. Not the first one, which has its own entrance: adding the fade once
   // that finished played it then, and the page blinked
   const [changedTab, setChangedTab] = useState(false);
   const goTo = (next: Tab) => {
-    if (next !== tab) setChangedTab(true);
+    if (next !== tab) {
+      setChangedTab(true);
+      startAtTop();
+    }
     setTab(next);
   };
   const show = (next: Tab) => {
     setGuideRule(undefined);
+    // Only a button in the Guide asks Table settings to glide to one setting; a visit from the nav starts at the top
+    setSettingsFocus(undefined);
     goTo(next);
+  };
+  /** Table settings, from a button in the Guide: at the top, or glided to the one setting the button is about */
+  const openSettings = (setting?: string) => {
+    show('settings');
+    if (setting) setSettingsFocus({ id: setting, taps: (settingsFocus?.taps ?? 0) + 1 });
   };
   const openRule = (ruleId: string) => {
     setGuideRule(ruleId);
+    setGuideTaps((taps) => taps + 1);
     goTo('guide');
   };
 
@@ -81,19 +96,19 @@ export function App({ storage }: AppProps) {
         }
       />
 
-      <main className={cn('app-container', tab === 'calculate' && 'extra-bottom-space')}>
+      {/* On the Guide, no scroll anchoring: a card that opens above the reader must not nudge the page, or the glide to the card takes it for a hand on the scroll and stops */}
+      <main className={cn('app-container', tab === 'calculate' && 'extra-bottom-space', tab === 'guide' && '[overflow-anchor:none]')}>
         {/* The key replays the page's rise on each change of tab */}
         <div className={changedTab ? 'tab-rise' : undefined} key={tab}>
           {tab === 'settings' ? (
-            <TableSettingsPage settings={deviceSettings} onChange={updateTableSettings} onOpenRule={openRule} />
+            <TableSettingsPage settings={deviceSettings} onChange={updateTableSettings} onOpenRule={openRule} focus={settingsFocus} />
           ) : tab === 'guide' ? (
             <GuidePage
-              // Starts again on another card, from a See also: its tab, opened, and marked
-              key={guideRule ?? 'nav'}
               focusRuleId={guideRule}
+              focusTaps={guideTaps}
               onOpenRule={openRule}
               onLoad={loadExample}
-              onOpenSettings={() => show('settings')}
+              onOpenSettings={openSettings}
               houseRules={deviceSettings.houseRules}
               onOpenQuickTai={() => {
                 calc.setMode('quickTai');

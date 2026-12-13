@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import { MOTION, target } from '@/lib/motionTargets';
 import { WIND_LABELS, type Wind, type WinMethod } from '@/rules';
 import { winMethodUrl } from '@/lib/imageUrls';
@@ -48,7 +49,7 @@ export function TablePill({ showWinds, seatWind, roundWind, winMethod, payout, p
     onShowCompass();
     goToControl('compass');
   };
-  const winLabel = winMethod === 'selfDraw' ? 'Self-draw' : 'Discard';
+  const winLabel = winMethod === 'selfDraw' ? 'Self-draw' : 'By discard';
   const { amount, tiles, capacity } = payout;
   return (
     <div
@@ -96,8 +97,10 @@ export function TablePill({ showWinds, seatWind, roundWind, winMethod, payout, p
       {winMethod && (
         <button
           type="button"
-          className={`${PART} ${LABELLED}`}
-          aria-label={`Won by ${winLabel}. Go to how you won`}
+          // Its label ("By discard", "Self-draw") is wider than its picture, so this part keeps some room at each side on a phone
+          // too: without it the words run up to the pill's curved end
+          className={cn(PART, LABELLED, 'max-[420px]:px-1.5 max-[380px]:px-1.5')}
+          aria-label={`Won by ${winMethod === 'selfDraw' ? 'self-draw' : 'discard'}. Go to how you won`}
           title={winLabel}
           onClick={() => goToControl('win')}
         >

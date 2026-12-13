@@ -90,24 +90,24 @@ describe('Instant payouts in Quick tai', () => {
     const user = userEvent.setup();
     await startQuickTai(user, 3);
 
-    await user.click(within(instantPanel()).getByRole('button', { name: 'More: Held at the start (An Yao 暗咬)' }));
+    await user.click(within(instantPanel()).getByRole('button', { name: 'More: In your starting tiles (An Yao 暗咬)' }));
 
     // $8.00 hand + $2.00 from each of 3
     expect(payoutAmount()).toBe('$14.00');
     const block = within(payoutRegion()).getByRole('group', { name: /Instant payouts/ });
-    expect(within(block).getByRole('listitem', { name: 'Held at the start (An Yao 暗咬) × 1: +$6.00' })).toBeInTheDocument();
+    expect(within(block).getByRole('listitem', { name: 'In your starting tiles (An Yao 暗咬) × 1: +$6.00' })).toBeInTheDocument();
   });
 
   it('An Yao 2× off: the start-of-game counter is hidden and no longer counts', async () => {
     const user = userEvent.setup();
     await startQuickTai(user, 3);
-    await user.click(within(instantPanel()).getByRole('button', { name: 'More: Held at the start (An Yao 暗咬)' }));
+    await user.click(within(instantPanel()).getByRole('button', { name: 'More: In your starting tiles (An Yao 暗咬)' }));
 
     await user.click(screen.getByRole('button', { name: /Stakes/ }));
     await user.click(screen.getByRole('switch', { name: /An Yao/ }));
     await user.click(screen.getByRole('button', { name: 'Calculate' }));
 
-    expect(within(instantPanel()).queryByRole('spinbutton', { name: 'Held at the start (An Yao 暗咬)' })).not.toBeInTheDocument();
+    expect(within(instantPanel()).queryByRole('spinbutton', { name: 'In your starting tiles (An Yao 暗咬)' })).not.toBeInTheDocument();
     expect(payoutAmount()).toBe('$8.00');
   });
 });
@@ -139,10 +139,10 @@ describe('Instant payouts stop at what one hand can really have', () => {
     const user = await openQuick();
 
     for (let i = 0; i < 2; i++) await user.click(more('Animal or flower payout'));
-    await user.click(more('Held at the start (An Yao 暗咬)'));
+    await user.click(more('In your starting tiles (An Yao 暗咬)'));
 
     expect(more('Animal or flower payout')).toBeDisabled();
-    expect(more('Held at the start (An Yao 暗咬)')).toBeDisabled();
+    expect(more('In your starting tiles (An Yao 暗咬)')).toBeDisabled();
     expect(more('Concealed Gang (暗杠)')).toBeEnabled();
   });
 
@@ -192,13 +192,13 @@ describe('The full sets and the other seat’s flowers in Quick tai', () => {
 });
 
 describe('The An Yao count when Table settings change', () => {
-  const anYaoCount = () => within(instantPanel()).getByRole('spinbutton', { name: 'Held at the start (An Yao 暗咬)' });
+  const anYaoCount = () => within(instantPanel()).getByRole('spinbutton', { name: 'In your starting tiles (An Yao 暗咬)' });
   const goToSettings = (user: User) => user.click(screen.getByRole('button', { name: /^Stakes .*Table settings$/ }));
   const backToCalculate = (user: User) => user.click(screen.getByRole('button', { name: 'Calculate' }));
   const withOneCounted = async () => {
     const user = userEvent.setup();
     await startQuickTai(user);
-    await user.click(within(instantPanel()).getByRole('button', { name: 'More: Held at the start (An Yao 暗咬)' }));
+    await user.click(within(instantPanel()).getByRole('button', { name: 'More: In your starting tiles (An Yao 暗咬)' }));
     return user;
   };
 

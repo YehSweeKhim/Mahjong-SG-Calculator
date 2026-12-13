@@ -22,6 +22,12 @@ const HAND = [
   '5 Circles',
   '5 Circles',
 ];
+/** A note by its whole text: its Chinese sits in spans of its own, so no single text node holds the words */
+const note = (words: string | RegExp) => (_: string, element: Element | null) =>
+  element?.tagName === 'P' &&
+  [...element.childNodes].some((n) => n.nodeType === Node.ELEMENT_NODE || n.nodeType === Node.TEXT_NODE) &&
+  (typeof words === 'string' ? (element.textContent ?? '').replace(/\s+/g, ' ').includes(words) : words.test(element.textContent ?? ''));
+
 /** The same 14 tiles with one tapped in last, because the last tile tapped in is the winning tile */
 const wonOn = (tile: string) => [...HAND.filter((_, i) => i !== HAND.indexOf(tile)), tile];
 const open = () => render(<App storage={createMemoryStorage()} />);
@@ -54,7 +60,9 @@ describe('Ping Hu on screen', () => {
     expect(within(payoutRegion()).getByText('Not a win yet')).toBeInTheDocument();
     expect(
       within(payoutRegion()).getByText(
-        'Not Ping Hu: won on a discard, and 3 Characters completes a middle wait. Ping Hu needs a two-sided wait.',
+        note(
+          'Not Ping Hu 平胡: won on a discard, and 3 Characters completes a middle wait. Ping Hu 平胡 needs a two-sided wait. Tap another tile in your hand to make it the winning tile, or switch to Self-draw.',
+        ),
       ),
     ).toBeInTheDocument();
   });
@@ -95,7 +103,7 @@ describe('Ping Hu on screen', () => {
     expect(payoutAmount()).toBe('$2.00');
     const receipt = within(payoutRegion());
     expect(
-      receipt.getByText('Smelly Ping Hu: 1 tai, because you hold bonus tiles. Without them this is Ping Hu, 4 tai.'),
+      receipt.getByText(note('Smelly Ping Hu 臭平胡: 1 tai, because you hold a flower or animal. Without it this is Ping Hu 平胡, 4 tai.')),
     ).toBeInTheDocument();
   });
 
@@ -123,7 +131,9 @@ describe('Ping Hu on screen', () => {
     // the East wind pair won the hand: a pair wait, so use a self-draw to isolate the pair rule
     await user.click(screen.getByRole('radio', { name: /Self-draw/ }));
     expect(
-      within(payoutRegion()).getByText(/Not Ping Hu: the pair is the round wind \(East wind\)\. Turn on Wind pair in Ping Hu/),
+      within(payoutRegion()).getByText(
+        note(/Not Ping Hu 平胡: the pair is the round’s wind \(East wind\)\. Turn on Wind pair in Ping Hu \(平胡\)/),
+      ),
     ).toBeInTheDocument();
 
     await openTableSettings(user);

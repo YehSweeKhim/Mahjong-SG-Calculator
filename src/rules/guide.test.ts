@@ -105,11 +105,47 @@ describe('the Guide catalog', () => {
 
   it('points every See also at a different card that exists', () => {
     for (const e of GUIDE_ENTRIES) {
-      for (const id of e.related ?? []) {
+      for (const { id } of e.related ?? []) {
         expect(guideEntry(id), `${e.ruleId} → ${id}`).toBeDefined();
         expect(guideEntry(id)?.ruleId, `${e.ruleId} points at itself`).not.toBe(e.ruleId);
       }
     }
+  });
+
+  it('says why every See also is worth a look, in a line of its own', () => {
+    for (const e of GUIDE_ENTRIES) {
+      for (const { id, why } of e.related ?? []) {
+        expect(why, `${e.ruleId} → ${id}`).toMatch(/^[A-Z].*[.)]$/);
+        expect(why.length, `${e.ruleId} → ${id}`).toBeLessThanOrEqual(90);
+      }
+    }
+  });
+
+  it('marks bold only in pairs, so no ** is left to show on screen', () => {
+    for (const e of GUIDE_ENTRIES) {
+      const texts = [
+        e.summary,
+        e.mustKnow,
+        e.howToGet,
+        e.watchOut,
+        e.note,
+        ...(e.tips ?? []),
+        ...(e.steps ?? []).map((x) => x.text),
+        ...(e.ways ?? []).map((x) => x.text),
+      ];
+      for (const text of texts.filter((t): t is string => Boolean(t))) {
+        expect(text.replace(/\*\*[^*]+\*\*/g, ''), `${e.ruleId}: ${text}`).not.toContain('**');
+      }
+    }
+  });
+
+  it('says in the steps which way tiles come off the wall, not only in the summary', () => {
+    const steps = guideEntry('drawing-tiles')!
+      .steps!.map((x) => x.text)
+      .join(' ');
+
+    expect(steps).toMatch(/\*\*clockwise\*\*/);
+    expect(steps).toMatch(/\*\*anticlockwise\*\*/);
   });
 
   it('links each family of hands to all of its own members', () => {
@@ -121,7 +157,7 @@ describe('the Guide catalog', () => {
     ];
     for (const family of families) {
       for (const id of family) {
-        const links = (guideEntry(id)?.related ?? []).map((r) => guideEntry(r)?.ruleId);
+        const links = (guideEntry(id)?.related ?? []).map((r) => guideEntry(r.id)?.ruleId);
         for (const other of family.filter((f) => f !== id)) expect(links, `${id} links to ${other}`).toContain(other);
       }
     }
@@ -299,7 +335,7 @@ describe('the Guide catalog', () => {
     expect(tai(example)).toBe(4);
     expect(tai(contrast.example)).toBe(contrast.tai);
     expect(contrast.tai).toBe(1);
-    expect(contrast.label).toMatch(/Smelly Ping Hu: 1 tai/);
+    expect(contrast.label).toMatch(/Smelly Ping Hu 臭平胡: 1 tai/);
   });
 
   // A card that shows its hand changed must say what the changed hand is worth, and the scoring has to agree
@@ -372,6 +408,46 @@ describe('the Guide catalog', () => {
       );
 
       expect(plain).toEqual([]);
+    });
+
+    it('puts the characters beside Ping Hu, Smelly Ping Hu, Pongpong Hu, Zi Mo, Men Qing and An Yao every time a card’s text says them', () => {
+      // The name and the local term sit side by side in the card's title, so only the text is held to this
+      const textOf = (e: GuideEntry) =>
+        [
+          e.summary,
+          e.mustKnow,
+          e.howToGet,
+          e.watchOut,
+          e.note,
+          ...(e.tips ?? []),
+          ...(e.steps ?? []).map((s) => s.text),
+          ...(e.ways ?? []).map((s) => s.text),
+          ...(e.related ?? []).map((link) => link.why),
+          ...(e.contrasts ?? []).map((c) => c.label),
+        ]
+          .filter((text): text is string => Boolean(text))
+          .join('\n')
+          .replace(/“[^”]*”/g, '');
+      const TERMS: [RegExp, string][] = [
+        [/Smelly Ping Hu(?! ?臭平胡)/g, 'Smelly Ping Hu 臭平胡'],
+        [/(?<!Smelly )Ping Hu(?! ?平胡)/g, 'Ping Hu 平胡'],
+        [/Pongpong Hu(?! ?对对胡)/g, 'Pongpong Hu 对对胡'],
+        [/Zi Mo(?! ?自摸)/g, 'Zi Mo 自摸'],
+        [/Men Qing(?! ?门清)/g, 'Men Qing 门清'],
+        [/An Yao(?! ?暗咬)/g, 'An Yao 暗咬'],
+      ];
+      const missing = GUIDE_ENTRIES.flatMap((e) =>
+        TERMS.flatMap(([pattern, written]) => [...textOf(e).matchAll(pattern)].map(() => `${e.ruleId}: write ${written}`)),
+      );
+
+      expect(missing).toEqual([]);
+    });
+
+    it('gives the flower and animal pair payouts their Singapore name, the bite 咬到, and not the Chi character', () => {
+      expect(guideEntry('animal-pair')?.localTerm).toBe('咬到');
+      expect(guideEntry('flower-pair')?.localTerm).toBe('咬到');
+      expect(guideEntry('instant-payouts')?.localTerm).toBeUndefined();
+      expect(GUIDE_ENTRIES.filter((e) => e.localTerm === '吃').map((e) => e.ruleId)).toEqual([]);
     });
 
     it('keeps Chinese out of a card’s name: it shows beside the name', () => {

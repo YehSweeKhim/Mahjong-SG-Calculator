@@ -186,15 +186,16 @@ export function pingHuVerdict(
 ): PingHuVerdict {
   const none: PingHuVerdict = { lines: [], notes: [] };
   if (reading.sets.length !== 4 || reading.sets.some((s) => s.kind !== 'chi')) return none;
-  const refuse = (why: string): PingHuVerdict => ({ lines: [], notes: [{ text: `Not Ping Hu: ${why}`, ruleId: 'ping-hu' }] });
+  const refuse = (why: string): PingHuVerdict => ({ lines: [], notes: [{ text: `Not Ping Hu 平胡: ${why}`, ruleId: 'ping-hu' }] });
 
   const { pair } = reading;
   const pairName = tileInfo(pair).name;
   if (pair === `wind-${seatWind}`)
-    return refuse(`the pair is your seat wind (${pairName}). The pair of a Ping Hu can't be your seat wind or a dragon.`);
-  if (isDragon(pair)) return refuse(`the pair is a dragon (${pairName}). The pair of a Ping Hu can't be your seat wind or a dragon.`);
+    return refuse(`the pair is your seat’s wind (${pairName}). The pair of a Ping Hu 平胡 can’t be your seat’s wind or a dragon.`);
+  if (isDragon(pair))
+    return refuse(`the pair is a dragon (${pairName}). The pair of a Ping Hu 平胡 can’t be your seat’s wind or a dragon.`);
   if (pair === `wind-${roundWind}` && !windPairPingHu)
-    return refuse(`the pair is the round wind (${pairName}). Turn on Wind pair in Ping Hu in Table settings to allow it.`);
+    return refuse(`the pair is the round’s wind (${pairName}). Turn on Wind pair in Ping Hu (平胡) in Table settings to allow it.`);
 
   if (winMethod === 'discard' && winningTile) {
     const waits = waitsFor(reading, winningTile);
@@ -202,7 +203,7 @@ export function pingHuVerdict(
     const shortfall = waits.find((w): w is Exclude<Wait, 'twoSided'> => w !== 'twoSided');
     if (shortfall && !waits.includes('twoSided')) {
       return refuse(
-        `won on a discard, and ${tileInfo(winningTile).name} completes ${WAIT_NAMES[shortfall]}. Ping Hu needs a two-sided wait.`,
+        `won on a discard, and ${tileInfo(winningTile).name} completes ${WAIT_NAMES[shortfall]}. Ping Hu 平胡 needs a two-sided wait. Tap another tile in your hand to make it the winning tile, or switch to Self-draw.`,
       );
     }
   }
@@ -211,7 +212,10 @@ export function pingHuVerdict(
     return {
       lines: [{ name: 'Smelly Ping Hu (臭平胡)', tai: 1, ruleId: 'smelly-ping-hu' }],
       notes: [
-        { text: 'Smelly Ping Hu: 1 tai, because you hold bonus tiles. Without them this is Ping Hu, 4 tai.', ruleId: 'smelly-ping-hu' },
+        {
+          text: 'Smelly Ping Hu 臭平胡: 1 tai, because you hold a flower or animal. Without it this is Ping Hu 平胡, 4 tai.',
+          ruleId: 'smelly-ping-hu',
+        },
       ],
     };
   }

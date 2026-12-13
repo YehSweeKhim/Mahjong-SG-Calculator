@@ -97,7 +97,7 @@ const SET_WORDS = ['no sets', 'one set', 'two sets', 'three sets', 'four sets'];
 /** Why the tiles aren't four sets and a pair; a hand with four of one tile probably has a gang tapped in as tiles. */
 function notAWinBySets(tiles: TileId[], declaredCount: number, sevenPairs?: 'off' | 'discard'): HandResult {
   if (sevenPairs === 'off') {
-    const message = "You have seven pairs, but your table doesn't count them.";
+    const message = "You have seven pairs, but your table doesn't play Seven Pairs.";
     return {
       status: 'notAWin',
       reason: 'noSets',
@@ -109,7 +109,7 @@ function notAWinBySets(tiles: TileId[], declaredCount: number, sevenPairs?: 'off
     return {
       status: 'notAWin',
       reason: 'noSets',
-      message: 'You have seven pairs, but Seven Pairs needs every tile drawn yourself, so it can’t win on a discard.',
+      message: 'You have seven pairs, but Seven Pairs needs every tile drawn yourself, so you can’t win this hand on a discard.',
       notes: [{ text: 'Drew every tile yourself, the winning one too? Pick Self-draw.', ruleId: 'seven-pairs' }],
     };
   }

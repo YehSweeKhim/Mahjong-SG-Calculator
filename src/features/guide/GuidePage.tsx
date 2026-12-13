@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { withoutBold } from '@/components/WithChinese';
+import { useEffect, useRef, useState } from 'react';
 import { type HouseRules, guideEntry, WAYS_TO_WIN, type GuideCategory, type GuideEntry, type GuideExample } from '@/rules';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { BookIcon, CloseIcon, SearchIcon, TapIcon } from '@/components/icons';
@@ -10,7 +11,7 @@ import { GuideRow } from './GuideRow';
 import { HowToLine } from './how-to-play/HowToLine';
 import { HowToPlay } from './how-to-play/HowToPlay';
 import { HOW_TITLE, HOW_TO_PLAY } from './how-to-play/howToPlayContent';
-import { bringIn } from '@/lib/motion';
+import { bringIn, glideTo } from '@/lib/motion';
 import { PANEL, PANEL_PADDING } from '@/lib/surfaces';
 import { cn } from '@/lib/utils';
 
@@ -30,12 +31,14 @@ const SWITCHES: Partial<Record<string, keyof HouseRules>> = { 'seven-pairs': 'se
 interface Props {
   /** The rule to open on, from a Why? or See rule link, or a See also: its row is expanded, highlighted and scrolled to. A rule folded into another card opens that card */
   focusRuleId?: string;
+  /** Counts every tap on a link, so that a tap on the card already marked is still answered */
+  focusTaps?: number;
   /** Open another card, from a See also: the Guide starts again on it, in whichever tab it is */
   onOpenRule: (ruleId: string) => void;
   /** Fill the calculator with an entry's example hand */
   onLoad: (example: GuideExample) => void;
-  /** Go to Table settings, where the house rules, stakes and tai limit are */
-  onOpenSettings: () => void;
+  /** Open Table settings, at the setting a button is about: 'taiLimit', 'stakes' or 'shooterPay', or at the top */
+  onOpenSettings: (setting?: string) => void;
   onOpenQuickTai: () => void;
   /** Which house rules your table plays, so a card can say when its rule is off */
   houseRules: HouseRules;
@@ -45,21 +48,42 @@ interface Props {
  * The Guide, in two tabs: Ways to win, every way to earn tai, filtered by kind, each row opening to how it
  * scores; and How to play, the few things to know before the first hand, as plain text.
  */
-export function GuidePage({ focusRuleId: asked, onOpenRule, onLoad, onOpenSettings, onOpenQuickTai, houseRules }: Props) {
+export function GuidePage({ focusRuleId: asked, focusTaps = 0, onOpenRule, onLoad, onOpenSettings, onOpenQuickTai, houseRules }: Props) {
   // What a card took in answers to the card's own id
   const focusRuleId = asked ? guideEntry(asked)?.ruleId : undefined;
   // A link to a line in How to play opens on that tab; everything else on Ways to win, which gets looked up most
-  const [section, setSection] = useState<Section>(() => (HOW_TO_PLAY.some((e) => e.ruleId === focusRuleId) ? 'howToPlay' : 'ways'));
+  const sectionOf = (ruleId: string | undefined): Section => (HOW_TO_PLAY.some((e) => e.ruleId === ruleId) ? 'howToPlay' : 'ways');
+  const [section, setSection] = useState<Section>(() => sectionOf(focusRuleId));
   const [filter, setFilter] = useState<Filter>('all');
   const [open, setOpen] = useState<string[]>(focusRuleId ? [focusRuleId] : []);
   // null: the search is shut, just its icon
   const [query, setQuery] = useState<string | null>(null);
+  // A link to another card is followed where the reader is, not by building the page again: its tab, then the card
+  // opens and is marked, and the page glides to it. What was open stays open.
+  const followKey = `${focusRuleId ?? ''}:${focusTaps}`;
+  const [followed, setFollowed] = useState(followKey);
+  if (followKey !== followed) {
+    setFollowed(followKey);
+    if (focusRuleId) {
+      setSection(sectionOf(focusRuleId));
+      setFilter('all');
+      setQuery(null);
+      setOpen((ids) => (ids.includes(focusRuleId) ? ids : [...ids, focusRuleId]));
+    }
+  }
   const searchButton = useRef<HTMLButtonElement>(null);
   const closeSearch = () => {
     setQuery(null);
     // after the icon is back on the page
     requestAnimationFrame(() => searchButton.current?.focus());
   };
+  // Once the tab and the card are in place, glide to it: to the top of a card, which stays put as it opens below, and to the
+  // middle of a short line. Each tap does it, including a tap on the card that is already marked.
+  useEffect(() => {
+    if (!focusRuleId) return;
+    const target = document.querySelector<HTMLElement>(`[data-rule-id="${focusRuleId}"]`);
+    if (target) glideTo(target, HOW_TO_PLAY.some((e) => e.ruleId === focusRuleId) ? 'centre' : 'top');
+  }, [focusRuleId, focusTaps]);
   const words = query?.trim() ?? '';
   // What is named for the words comes first; what only mentions them is kept apart, so it isn't taken for it
   const results = (rank: Match) => ({
@@ -75,10 +99,10 @@ export function GuidePage({ focusRuleId: asked, onOpenRule, onLoad, onOpenSettin
   const total = found?.reduce((sum, g) => sum + g.ways.length + g.howTo.length, 0) ?? 0;
   // Where a line tells you to go and do something, a button that takes you there
   const actions: Record<string, Action> = {
-    'agree-house-rules': { label: 'Open Table settings', go: onOpenSettings },
-    'max-tai': { label: 'Set your tai limit', go: onOpenSettings },
-    'table-stakes': { label: 'Set your stakes', go: onOpenSettings },
-    'who-pays': { label: 'Set who pays', go: onOpenSettings },
+    'agree-house-rules': { label: 'Open Table settings', go: () => onOpenSettings() },
+    'max-tai': { label: 'Set your tai limit', go: () => onOpenSettings('taiLimit') },
+    'table-stakes': { label: 'Set your stakes', go: () => onOpenSettings('stakes') },
+    'who-pays': { label: 'Set who pays', go: () => onOpenSettings('shooterPay') },
     'instant-payouts': { label: 'Try it in Quick tai', go: onOpenQuickTai },
   };
   const card = (entry: GuideEntry) => (
@@ -223,9 +247,9 @@ export function GuidePage({ focusRuleId: asked, onOpenRule, onLoad, onOpenSettin
                 <TapIcon />
               </span>
               <p>
-                <strong className="block font-bold">Tap a card for tips and to try it out.</strong>
+                <strong className="block font-bold">Tap a card to see more.</strong>
                 <span className="text-muted-foreground">
-                  Press <strong className="font-bold">Load in calculator</strong> inside to see how much you’d get.
+                  Press <strong className="font-bold">Load in calculator</strong> inside to see what that hand pays.
                 </span>
               </p>
             </div>
@@ -265,7 +289,7 @@ function match(
   { name, alsoCalled = [], localTerm, badge, summary, note, mustKnow, howToGet, watchOut, tips = [], steps = [], ways = [] }: GuideEntry,
   words: string,
 ): Match {
-  const squash = (text: string) => text.toLowerCase().replace(/\s+/g, '');
+  const squash = (text: string) => withoutBold(text).toLowerCase().replace(/\s+/g, '');
   const wanted = squash(words);
   if ([name, ...alsoCalled, localTerm ?? '', badge].some((text) => squash(text).includes(wanted))) return 'name';
   const written = [

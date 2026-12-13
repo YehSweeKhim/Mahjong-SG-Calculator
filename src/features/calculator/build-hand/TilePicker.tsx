@@ -29,7 +29,7 @@ interface Props {
   /** Three of your seat's wind, of the round's, or of any dragon score tai, so those tiles are marked */
   seatWind: Wind;
   roundWind: Wind;
-  /** The table plays Men Qing, which claiming a discard loses */
+  /** The table plays Men Qing, which taking a discard for a set rules out */
   menQing: boolean;
   /** The table plays Seven Pairs, so five pairs is worth pointing out */
   sevenPairs: boolean;
@@ -182,9 +182,8 @@ export function TilePicker({ rack, sets, seatWind, roundWind, menQing, sevenPair
   const { heading } = MODES.find((m) => m.value === mode) ?? MODES[0]!;
 
   const advice = handAdvice(rack.tiles, sets, sevenPairs);
-  // A Gang has its own advice; a Chi or Pong claimed costs Men Qing; a concealed Gang claims nothing
-  const showing =
-    mode === 'gang' ? 'gang' : menQing && (mode === 'chi' || mode === 'pong') ? 'claim' : mode === 'tile' && advice ? 'advice' : 'keep';
+  // Each way of adding says what a tap does, and what it costs; a single tile has the hand you are close to, or what the dots mean
+  const showing = mode === 'tile' ? (advice ? 'advice' : 'keep') : mode;
 
   // The tiles a Chi on the previewed tile would add
   const lifted = new Set<TileId>();
@@ -260,27 +259,32 @@ export function TilePicker({ rack, sets, seatWind, roundWind, menQing, sevenPair
           </span>
         </Hint>
         {advice && <Hint className={cn(showing !== 'advice' && 'invisible')}>{advice}</Hint>}
-        {menQing && (
-          <Hint className={cn(showing !== 'claim' && 'invisible')}>
-            <WithChinese>Claiming a discard for this loses your Men Qing (门清) bonus of 1 tai</WithChinese>
-          </Hint>
-        )}
+        <Hint className={cn(showing !== 'chi' && 'invisible')}>
+          <WithChinese>{`Tap the lowest tile of the run you took: a 3 adds 3-4-5.${menQing ? ` ${QING_COST('Chi 吃')}` : ''}`}</WithChinese>
+        </Hint>
+        <Hint className={cn(showing !== 'pong' && 'invisible')}>
+          <WithChinese>{`Tap the tile you made three of.${menQing ? ` ${QING_COST('Pong 碰')}` : ''}`}</WithChinese>
+        </Hint>
         <Hint className={cn(showing !== 'gang' && 'invisible')}>
           <WithChinese>
-            {menQing
-              ? 'Drew all four yourself? Use Concealed Gang: it pays double and keeps Men Qing (门清)'
-              : 'Drew all four yourself? Use Concealed Gang: it pays double'}
+            {`Tap the tile you made four of. Drew all four yourself? Use Concealed Gang 暗杠: it pays double${menQing ? ' and keeps Men Qing 门清.' : '.'}`}
           </WithChinese>
+        </Hint>
+        <Hint className={cn(showing !== 'concealedGang' && 'invisible')}>
+          <WithChinese>{`Tap the tile you drew all four of. It pays double${menQing ? ' and keeps Men Qing 门清.' : '.'}`}</WithChinese>
         </Hint>
       </div>
     </Panel>
   );
 }
 
-/** What the marked tiles are worth in threes. Your seat's wind counts twice when it is the round's too */
+/** What taking a discard for a set costs, where the table plays Men Qing */
+const QING_COST = (set: string) => `A ${set} from a discard rules out Men Qing 门清 (+1 tai).`;
+
+/** What the marked tiles are worth as a Pong. Your seat's wind counts twice when it is the round's too */
 function keepReminder(seatWind: Wind, roundWind: Wind): string {
   const wind = (w: Wind) => `${WIND_LABELS[w].name} ${WIND_LABELS[w].chinese}`;
   return seatWind === roundWind
-    ? `Marked tiles score if you get three: ${wind(seatWind)} gives 2 tai, a dragon 1 tai`
-    : `Marked tiles score if you get three: 1 tai for ${wind(seatWind)} (your seat), ${wind(roundWind)} (the round) or a dragon`;
+    ? `Marked tiles are worth tai as a Pong 碰 (three of the same): ${wind(seatWind)} gives 2 tai (your seat and the round), a dragon 1 tai.`
+    : `Marked tiles are worth tai as a Pong 碰 (three of the same): 1 tai for ${wind(seatWind)} (your seat), ${wind(roundWind)} (the round) or a dragon.`;
 }

@@ -76,7 +76,10 @@ export function CalculatorPage({ calc, settings, onRoundWindChange, onOpenRule, 
       }}
     />
   );
-  const robbedGang = mode === 'buildHand' && handResult && calc.winMethod === 'discard' && (
+  // Only where it can change the outcome: on a win, or on a hand worth 0 tai, which +1 would make a win. On a jumble of
+  // tiles it would only be clutter. One already switched on stays in view, so it can't be left on out of sight.
+  const robbedGangCounts = handResult && (handResult.status === 'win' || handResult.reason === 'noTai');
+  const robbedGang = mode === 'buildHand' && handResult && calc.winMethod === 'discard' && (robbedGangCounts || hand.robbedGang) && (
     <RobbedGang checked={hand.robbedGang} onChange={(on) => calc.dispatchHand({ type: 'setRobbedGang', on })} />
   );
   // Read out by a screen reader when it changes. It stays on the page while the two payout cards swap

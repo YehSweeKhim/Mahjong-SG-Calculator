@@ -100,13 +100,13 @@ describe('Ping Hu: the wait', () => {
 
   it('says what happened and how to fix it, in one line', () => {
     expect(notes(evaluate('123m 456p 678s 345s 55p', 'char-3'))).toEqual([
-      'Not Ping Hu: won on a discard, and 3 Characters completes an edge wait. Ping Hu needs a two-sided wait.',
+      'Not Ping Hu 平胡: won on a discard, and 3 Characters completes an edge wait. Ping Hu 平胡 needs a two-sided wait. Tap another tile in your hand to make it the winning tile, or switch to Self-draw.',
     ]);
     expect(notes(evaluate(BASE, 'char-3'))).toEqual([
-      'Not Ping Hu: won on a discard, and 3 Characters completes a middle wait. Ping Hu needs a two-sided wait.',
+      'Not Ping Hu 平胡: won on a discard, and 3 Characters completes a middle wait. Ping Hu 平胡 needs a two-sided wait. Tap another tile in your hand to make it the winning tile, or switch to Self-draw.',
     ]);
     expect(notes(evaluate('234m 456p 678s 345s 99p', 'circle-9'))).toEqual([
-      'Not Ping Hu: won on a discard, and 9 Circles completes a pair wait. Ping Hu needs a two-sided wait.',
+      'Not Ping Hu 平胡: won on a discard, and 9 Circles completes a pair wait. Ping Hu 平胡 needs a two-sided wait. Tap another tile in your hand to make it the winning tile, or switch to Self-draw.',
     ]);
   });
 
@@ -127,7 +127,9 @@ describe('Smelly Ping Hu: any bonus tile makes it 1 tai', () => {
     const result = evaluate(BASE, 'char-4', { bonus: ['flower-red-1'] });
 
     expect(lines(result)).toEqual(['Smelly Ping Hu (臭平胡) 1']);
-    expect(notes(result)).toEqual(['Smelly Ping Hu: 1 tai, because you hold bonus tiles. Without them this is Ping Hu, 4 tai.']);
+    expect(notes(result)).toEqual([
+      'Smelly Ping Hu 臭平胡: 1 tai, because you hold a flower or animal. Without it this is Ping Hu 平胡, 4 tai.',
+    ]);
   });
 
   it('adds the bonus tiles that score on top of the 1 tai', () => {
@@ -151,7 +153,7 @@ describe('Ping Hu: the pair', () => {
 
     expect(lines(result)).not.toContain('Ping Hu (平胡) 4');
     expect(notes(result)).toEqual([
-      "Not Ping Hu: the pair is your seat wind (West wind). The pair of a Ping Hu can't be your seat wind or a dragon.",
+      'Not Ping Hu 平胡: the pair is your seat’s wind (West wind). The pair of a Ping Hu 平胡 can’t be your seat’s wind or a dragon.',
     ]);
   });
 
@@ -160,7 +162,7 @@ describe('Ping Hu: the pair', () => {
 
     expect(lines(result)).not.toContain('Ping Hu (平胡) 4');
     expect(notes(result)).toEqual([
-      "Not Ping Hu: the pair is a dragon (Red dragon). The pair of a Ping Hu can't be your seat wind or a dragon.",
+      'Not Ping Hu 平胡: the pair is a dragon (Red dragon). The pair of a Ping Hu 平胡 can’t be your seat’s wind or a dragon.',
     ]);
   });
 
@@ -168,7 +170,7 @@ describe('Ping Hu: the pair', () => {
     const off = evaluate('234m 456p 678s 345s EE', 'char-4', { roundWind: 'east' });
     expect(lines(off)).not.toContain('Ping Hu (平胡) 4');
     expect(notes(off)).toEqual([
-      'Not Ping Hu: the pair is the round wind (East wind). Turn on Wind pair in Ping Hu in Table settings to allow it.',
+      'Not Ping Hu 平胡: the pair is the round’s wind (East wind). Turn on Wind pair in Ping Hu (平胡) in Table settings to allow it.',
     ]);
 
     expect(lines(evaluate('234m 456p 678s 345s EE', 'char-4', { roundWind: 'east', windPairPingHu: true }))).toEqual(['Ping Hu (平胡) 4']);

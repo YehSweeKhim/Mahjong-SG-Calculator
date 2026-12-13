@@ -1,3 +1,5 @@
+import { WithChinese } from '@/components/WithChinese';
+
 /** A way from one screen to the thing it is talking about on another: from the Guide to a setting, and back */
 export interface Action {
   label: string;
@@ -15,7 +17,10 @@ export function GoButton({
 }: Action & { /** Said by a screen reader instead, where the label alone doesn't say where it goes */ description?: string }) {
   return (
     <button type="button" className={GO_BUTTON} aria-label={description} onClick={go}>
-      {label}
+      {/* One box for the whole label, so Chinese in it lines up and the button's gap sits only before the arrow */}
+      <span>
+        <WithChinese>{label}</WithChinese>
+      </span>
       <span className="text-success" aria-hidden="true">
         →
       </span>

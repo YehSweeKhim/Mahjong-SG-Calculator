@@ -62,7 +62,7 @@ describe('How you won is asked on the payout card, once the hand is complete', (
     await addTiles(user, TWO_DRAGON_PONGS);
 
     expect(payoutRegion()).toContainElement(toggle());
-    expect(screen.getByRole('radio', { name: 'Discard' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'By discard' })).toBeChecked();
   });
 
   it('changes the payout from the card', async () => {
@@ -114,7 +114,7 @@ describe('How you won is asked on the payout card, once the hand is complete', (
 
     await addTiles(user, TWO_DRAGON_PONGS);
 
-    expect(within(pill()).getByRole('button', { name: /^Won by Discard/ })).toBeInTheDocument();
+    expect(within(pill()).getByRole('button', { name: /^Won by discard/ })).toBeInTheDocument();
   });
 });
 
@@ -128,6 +128,50 @@ describe('Robbed a Gang, beside the headline on the card', () => {
     await user.click(robbed() as HTMLElement);
 
     expect(payoutAmount()).toBe('$8.00');
+  });
+
+  it('is offered on a hand worth 0 tai, where +1 makes it a win, but not on tiles that make no hand at all', async () => {
+    const user = userEvent.setup();
+    open();
+    // Four runs and a pair won on a middle wait: a discard win with 0 tai, which Robbed a Gang would make 1
+    await addTiles(user, [
+      '2 Characters',
+      '3 Characters',
+      '4 Characters',
+      '4 Circles',
+      '5 Circles',
+      '6 Circles',
+      '6 Bamboo',
+      '7 Bamboo',
+      '8 Bamboo',
+      '3 Bamboo',
+      '4 Bamboo',
+      '5 Bamboo',
+      '5 Circles',
+      '5 Circles',
+    ]);
+    expect(robbed()).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Clear hand' }));
+    await addTiles(user, [
+      '1 Characters',
+      '4 Characters',
+      '7 Characters',
+      '2 Circles',
+      '5 Circles',
+      '8 Circles',
+      '3 Bamboo',
+      '6 Bamboo',
+      '9 Bamboo',
+      'East wind',
+      'South wind',
+      'West wind',
+      'North wind',
+      'Red dragon',
+    ]);
+
+    expect(within(payoutRegion()).getByText(/don't make four sets and a pair/)).toBeInTheDocument();
+    expect(robbed()).not.toBeInTheDocument();
   });
 
   it('is not offered on a self-draw, which robs nobody', async () => {

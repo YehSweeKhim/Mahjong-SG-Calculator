@@ -6,7 +6,7 @@ import { createMemoryStorage } from '@/test/memoryStorage';
 import { App } from '@/App';
 
 const eachPlayer = () => screen.getByRole('textbox', { name: '1 tai, each player' });
-const selfDrawShare = () => screen.getByRole('textbox', { name: '1 tai, self-draw share' });
+const selfDrawShare = () => screen.getByRole('textbox', { name: '1 tai, shooter or self-draw' });
 /** The winner's payout at an agreed tai, in Quick tai */
 const payoutAt = async (user: User, tai: number) => {
   await openQuickTai(user);

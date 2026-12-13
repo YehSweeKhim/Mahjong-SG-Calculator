@@ -103,18 +103,52 @@ export function slideAround(change: () => void) {
   Flip.from(before, { targets: '[data-flip-id]', duration: SLIDE, ease: 'power2.out' });
 }
 
+/** How far down a card aimed at the top stops, so the sticky top bar doesn't cover it */
+const TOP_BAR_CLEARANCE = 92;
+
 /**
  * Scroll the page so something sits in the middle of the screen, easing in and out. Touching the page or the
  * wheel takes over at once. Only for the app's own jumps: scrolling by hand stays the browser's.
  */
-export function glideTo(el: HTMLElement) {
+export function glideTo(el: HTMLElement, align: 'centre' | 'top' = 'centre') {
   // Not every environment can scroll (tests have no layout), hence the ?.
-  if (typeof el.animate !== 'function' || reducedMotion())
+  if (typeof el.animate !== 'function' || reducedMotion()) {
+    // No glide, but a link aimed at the top still stops below the sticky top bar, not under it
+    if (reducedMotion() && align === 'top')
+      return window.scrollBy?.({ top: el.getBoundingClientRect().top - TOP_BAR_CLEARANCE, behavior: 'auto' });
     return el.scrollIntoView?.({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' });
+  }
   const box = el.getBoundingClientRect();
   // Centred, but never tucked under the sticky top bar
-  const offsetY = Math.max(76, (window.innerHeight - box.height) / 2);
-  gsap.to(window, { duration: 0.7, ease: 'power3.inOut', overwrite: true, scrollTo: { y: el, offsetY, autoKill: true } });
+  // A card that is opening grows downwards from its top, so its top is where to aim: aiming for its middle would aim for
+  // where the middle is now, and miss
+  const offsetY = align === 'top' ? TOP_BAR_CLEARANCE : Math.max(76, (window.innerHeight - box.height) / 2);
+  // A short hop is quick, and a long way takes longer, so the page never races past: about 0.7s at a screen's distance,
+  // and no more than 1.8s however far. A long way also gets an even, gentle curve: the sharper one crawls, then flings
+  let distance = Math.abs(box.top - offsetY);
+  // Further than a couple of screens, the middle of the trip is only a blur, so cut across most of it and glide the last
+  // stretch: the speed never runs away, however long the page
+  const reach = window.innerHeight * 1.5;
+  if (distance > reach) {
+    const direction = box.top > offsetY ? 1 : -1;
+    window.scrollTo({ top: window.scrollY + direction * (distance - reach), behavior: 'instant' });
+    distance = reach;
+  }
+  const duration = Math.min(1.8, Math.max(0.5, 0.35 + distance / 2000));
+  const ease = distance > 800 ? 'sine.inOut' : 'power3.inOut';
+  gsap.to(window, { duration, ease, overwrite: true, scrollTo: { y: el, offsetY, autoKill: true } });
+}
+
+/** Every browser can animate and lay out a page; the tests' jsdom does neither, so it has nothing to scroll */
+const hasLayout = () => typeof document.body.animate === 'function';
+
+/**
+ * A new screen starts at the top. The page keeps whatever scroll position it had, which on a shorter screen is the
+ * bottom, so a tap on "Set your stakes" would land at the end of Table settings, nowhere near the stakes.
+ */
+export function startAtTop() {
+  if (!hasLayout()) return;
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 /** Whether scripted motion can run at all, for changes whose elements may not exist yet */

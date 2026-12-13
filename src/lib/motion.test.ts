@@ -16,6 +16,7 @@ import {
   reducedMotion,
   shrinkAway,
   slideAround,
+  startAtTop,
   swapSmoothly,
 } from './motion';
 
@@ -229,12 +230,96 @@ describe('glideTo: the page glides to something the app jumps to', () => {
     expect(el.scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'center' });
   });
 
+  describe('a long way', () => {
+    const farAway = (top: number) => {
+      const el = target();
+      el.getBoundingClientRect = () => ({ top, height: 100, bottom: top + 100, left: 0, right: 0, width: 0, x: 0, y: top, toJSON() {} });
+      return el;
+    };
+    const scrollTo = () => {
+      const spy = vi.fn();
+      vi.stubGlobal('scrollTo', spy);
+      window.scrollTo = spy;
+      return spy;
+    };
+    afterEach(() => {
+      gsap.killTweensOf(window);
+    });
+
+    it('cuts across most of a trip further than a screen and a half, then glides the last stretch', () => {
+      withAnimations();
+      const jump = scrollTo();
+      vi.stubGlobal('innerHeight', 800);
+
+      glideTo(farAway(10000), 'top');
+
+      // 10000 - 92 from the top bar is 9908 away; 1200 (1.5 screens) is left to glide
+      expect(jump).toHaveBeenCalledWith({ top: window.scrollY + 9908 - 1200, behavior: 'instant' });
+    });
+
+    it('does the same going up, the other way', () => {
+      withAnimations();
+      const jump = scrollTo();
+      vi.stubGlobal('innerHeight', 800);
+
+      glideTo(farAway(-10000), 'top');
+
+      expect(jump).toHaveBeenCalledWith({ top: window.scrollY - (10092 - 1200), behavior: 'instant' });
+    });
+
+    it('glides the whole of a shorter trip, with no jump first', () => {
+      withAnimations();
+      const jump = scrollTo();
+      vi.stubGlobal('innerHeight', 800);
+
+      glideTo(farAway(900), 'top');
+
+      expect(jump).not.toHaveBeenCalled();
+    });
+  });
+
+  it('under reduced motion still stops below the top bar when asked to align to the top', () => {
+    withAnimations();
+    preferReducedMotion(true);
+    const el = target();
+    el.getBoundingClientRect = () => ({ top: 500, height: 100, bottom: 600, left: 0, right: 0, width: 0, x: 0, y: 500, toJSON() {} });
+    const by = vi.fn();
+    window.scrollBy = by;
+
+    glideTo(el, 'top');
+
+    expect(by).toHaveBeenCalledWith({ top: 500 - 92, behavior: 'auto' });
+    expect(el.scrollIntoView).not.toHaveBeenCalled();
+  });
+
   it('leaves it to the browser where nothing can animate', () => {
     const el = target();
 
     glideTo(el);
 
     expect(el.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
+  });
+});
+
+describe('startAtTop: a new screen starts at the top', () => {
+  it('jumps to the top at once, even under reduced motion', () => {
+    withAnimations();
+    preferReducedMotion(true);
+    const jump = vi.fn();
+    window.scrollTo = jump;
+
+    startAtTop();
+
+    expect(jump).toHaveBeenCalledWith({ top: 0, behavior: 'instant' });
+  });
+
+  it('does nothing where the page has no layout to scroll', () => {
+    const jump = vi.fn();
+    window.scrollTo = jump;
+
+    startAtTop();
+
+    expect(jump).not.toHaveBeenCalled();
   });
 });
 

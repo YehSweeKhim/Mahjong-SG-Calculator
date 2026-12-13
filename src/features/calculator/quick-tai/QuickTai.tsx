@@ -8,18 +8,18 @@ interface Props {
   onChange: (tai: number) => void;
 }
 
-/** Agreed tai picker: a plain button per tai (not tile-shaped, so it doesn't read as tiles to add). */
+/** The tai picker: a plain button per tai (not tile-shaped, so it doesn't read as tiles to add). */
 export function QuickTai({ tai, minTai, maxTai, onChange }: Props) {
   const options = Array.from({ length: maxTai - minTai + 1 }, (_, i) => minTai + i);
   return (
     // On a phone the explanation goes, so Quick tai fits without scrolling
     <Panel
-      title="Agreed tai"
+      title="How many tai?"
       hint="Already counted your tai? Pick the number, with your animals and flowers included."
       className="max-tablet:[&_[data-slot=card-description]]:hidden"
     >
       <RadioGroup
-        aria-label="Agreed tai"
+        aria-label="How many tai?"
         value={tai}
         onValueChange={(next) => onChange(next as number)}
         className="mt-3.5 flex flex-wrap gap-2"

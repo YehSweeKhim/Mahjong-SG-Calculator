@@ -22,7 +22,7 @@ describe('Max tai', () => {
     expect(within(thirteen).getByText('$2,048')).toBeInTheDocument();
 
     await openQuickTai(user);
-    expect(within(screen.getByRole('radiogroup', { name: 'Agreed tai' })).getAllByRole('radio')).toHaveLength(13);
+    expect(within(screen.getByRole('radiogroup', { name: 'How many tai?' })).getAllByRole('radio')).toHaveLength(13);
     await user.click(screen.getByRole('radio', { name: '13 tai' }));
     expect(payoutAmount()).toBe('$8,192.00');
 

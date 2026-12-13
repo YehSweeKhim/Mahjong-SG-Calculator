@@ -8,7 +8,7 @@ interface Props {
 }
 
 const OPTIONS: { value: WinMethod; label: string }[] = [
-  { value: 'discard', label: 'Discard' },
+  { value: 'discard', label: 'By discard' },
   { value: 'selfDraw', label: 'Self-draw' },
 ];
 
@@ -18,7 +18,7 @@ const OPTIONS: { value: WinMethod; label: string }[] = [
  */
 export function WinToggle({ value, onChange }: Props) {
   return (
-    // Pulled left by its own padding (the track's 3 px and the option's), so the word "Discard" lines up with the
+    // Pulled left by its own padding (the track's 3 px and the option's), so the word "By discard" lines up with the
     // card's text below, not just the switch's edge
     <div className="-ml-3.25 rounded-full max-tablet:-ml-2.75" data-pill-target="win">
       <RadioGroup

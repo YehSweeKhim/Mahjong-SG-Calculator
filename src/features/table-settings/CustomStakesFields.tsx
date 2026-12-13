@@ -50,14 +50,14 @@ export function CustomStakesFields({ stakes, onChange }: Props) {
     <div className="mt-3.5 mb-4 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-3 max-phone:grid-cols-1">
       <AmountField
         label="1 tai, each player"
-        hint="How much one player pays you for 1 tai"
+        hint="What each player who didn’t throw the winning tile pays you for 1 tai"
         text={eachText}
         error={'error' in each ? each.error : undefined}
         onChange={changeEach}
       />
       <AmountField
-        label="1 tai, self-draw share"
-        hint="How much each player pays if you draw the winning tile. Usually double"
+        label="1 tai, shooter or self-draw"
+        hint="What the shooter pays you, or what each player pays if you draw the winning tile. Usually double the first amount"
         text={shareText}
         error={shareError}
         onChange={changeShare}

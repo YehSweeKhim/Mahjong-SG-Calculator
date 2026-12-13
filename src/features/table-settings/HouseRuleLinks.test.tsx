@@ -41,7 +41,7 @@ describe('House rules link to the Guide where it has more to show', () => {
 
     await user.click(screen.getByText((_, element) => element?.tagName === 'LABEL' && element.textContent === 'Men Qing (门清)'));
     expect(menQing()).toHaveAttribute('aria-checked', 'false');
-    await user.click(screen.getByText(/1 extra tai if you never claim/));
+    await user.click(screen.getByText(/1 extra tai if you never take/));
     expect(menQing()).toHaveAttribute('aria-checked', 'true');
   });
 });

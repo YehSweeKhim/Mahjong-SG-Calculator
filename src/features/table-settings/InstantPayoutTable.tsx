@@ -31,8 +31,9 @@ export function InstantPayoutTable({ settings }: Props) {
     <div className={`mt-3 ${INSET} ${INSET_TABLE}`}>
       <h3 className={ITEM_TITLE}>What instant payouts pay you</h3>
       <p className={`mt-1 ${HINT}`}>
-        You get these straight away, even if you don’t win.
-        {anYaoDouble && ' A pair you already had in your first tiles pays double.'}
+        You are paid these right away, even if you don’t win.
+        {anYaoDouble &&
+          ` If both tiles of an animal or flower pair were in your starting tiles (the tiles you were dealt, before replacing any flowers or animals), that pair pays double.`}
       </p>
       <Table className="mt-2 table-fixed">
         <TableCaption>Instant payouts, and what each payer hands over</TableCaption>

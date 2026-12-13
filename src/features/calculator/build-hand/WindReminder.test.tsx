@@ -15,7 +15,9 @@ describe('Add tiles marks the winds and dragons that score', () => {
     render(<App storage={createMemoryStorage()} />);
 
     expect(marked()).toEqual(['East']);
-    expect(wind('East')).toHaveAccessibleDescription('Marked tiles score if you get three: East 東 gives 2 tai, a dragon 1 tai');
+    expect(wind('East')).toHaveAccessibleDescription(
+      'Marked tiles are worth tai as a Pong 碰 (three of the same): East 東 gives 2 tai (your seat and the round), a dragon 1 tai.',
+    );
   });
 
   it('follows your seat on the Compass, marking it and the round wind', async () => {
@@ -26,7 +28,7 @@ describe('Add tiles marks the winds and dragons that score', () => {
 
     expect(marked()).toEqual(['East', 'West']);
     expect(wind('West')).toHaveAccessibleDescription(
-      'Marked tiles score if you get three: 1 tai for West 西 (your seat), East 東 (the round) or a dragon',
+      'Marked tiles are worth tai as a Pong 碰 (three of the same): 1 tai for West 西 (your seat), East 東 (the round) or a dragon.',
     );
   });
 

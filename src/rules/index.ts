@@ -57,7 +57,16 @@ export {
 } from './settlement';
 
 export { evaluateHand, handInstantPayouts, type BonusHand, type BuiltHand, type HandResult } from './hand/evaluateHand';
-export { GUIDE_ENTRIES, guideEntry, requireGuideEntry, WAYS_TO_WIN, type GuideCategory, type GuideEntry, type GuideExample } from './guide';
+export {
+  GUIDE_ENTRIES,
+  guideEntry,
+  requireGuideEntry,
+  WAYS_TO_WIN,
+  type GuideCategory,
+  type GuideEntry,
+  type GuideExample,
+  type GuideLink,
+} from './guide';
 export { chiStart, concealedTilesNeeded, declaredSetTiles, type DeclaredSet, type DeclaredSetKind } from './hand/declaredSets';
 export { readHand, type Meld, type Reading } from './hand/readings';
 export { type Note, type TaiLine } from './hand/scoring';

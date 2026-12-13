@@ -1,14 +1,14 @@
 import { WithChinese } from '@/components/WithChinese';
-import { useEffect, useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { GuideEntry } from '@/rules';
-import { glideTo } from '@/lib/motion';
 import { GoButton, type Action } from '@/components/GoButton';
 import { LabelledTiles } from '@/features/guide/pictures/LabelledTiles';
 import { ITEM_TEXT, ITEM_TITLE } from '@/lib/typography';
+import { DealPicture } from '@/features/guide/pictures/DealPicture';
 import { TableSeats } from '@/features/guide/pictures/TableSeats';
-import { TakenTile } from '@/features/guide/pictures/TakenTile';
 import { SeeAlso } from '@/features/guide/SeeAlso';
 import { TipBox } from '@/features/guide/TipBox';
+import { StepList } from './StepList';
 
 /** One thing to know, always in view. A See rule link can land on it, which marks it. */
 export function HowToLine({
@@ -23,15 +23,15 @@ export function HowToLine({
   onOpenRule: (ruleId: string) => void;
 }) {
   const row = useRef<HTMLLIElement>(null);
-  useEffect(() => {
-    if (highlighted && row.current) glideTo(row.current);
-  }, [highlighted]);
+  // Which step of the deal the picture is showing, for the one step that has such a picture
+  const [dealStep, setDealStep] = useState(0);
+  const dealing = entry.ruleId === 'drawing-tiles';
   return (
     <li
       ref={row}
       data-rule-id={entry.ruleId}
       data-highlighted={highlighted || undefined}
-      className="scroll-mt-20 list-none rounded-none data-[highlighted=true]:rounded-card data-[highlighted=true]:bg-primary/8 data-[highlighted=true]:p-3 data-[highlighted=true]:ring-2 data-[highlighted=true]:ring-primary"
+      className="relative isolate scroll-mt-20 list-none before:pointer-events-none before:absolute before:-inset-x-2 before:-top-px before:-bottom-4 before:-z-10 before:rounded-card before:bg-primary/8 before:opacity-0 before:ring-2 before:ring-primary before:transition-opacity before:duration-300 before:ring-inset data-[highlighted=true]:before:opacity-100"
     >
       {entry.callout ? (
         <TipBox tips={[entry.summary]} action={action} />
@@ -53,29 +53,18 @@ export function HowToLine({
             <span className="mt-3 mb-1 block">
               <TableSeats />
             </span>
-          ) : (
+          ) : dealing ? null : (
             <LabelledTiles id={entry.ruleId} />
           )}
-          {(entry.steps ?? entry.ways) && (
-            <ol className="mt-2.5 flex list-none flex-col gap-3 p-0">
-              {(entry.steps ?? entry.ways ?? []).map((item, i) => (
-                <li className="flex gap-2.5" key={item.title}>
-                  <span
-                    className="mt-px flex size-5 shrink-0 items-center justify-center rounded-full bg-success/12 text-caption font-bold text-success tabular-nums"
-                    aria-hidden="true"
-                  >
-                    {i + 1}
-                  </span>
-                  <span className="min-w-0">
-                    <strong className="block text-body leading-[1.35] font-bold text-foreground">
-                      <WithChinese>{item.title}</WithChinese>
-                    </strong>
-                    <span className="block text-body leading-[1.5] text-muted-foreground">{item.text}</span>
-                    {'picture' in item && typeof item.picture === 'string' && <TakenTile id={item.picture} />}
-                  </span>
-                </li>
-              ))}
-            </ol>
+          {dealing ? (
+            // The picture and the steps side by side (the steps below it on a phone): the one it shows is marked
+            <span className="@container mt-3 mb-1 block">
+              <DealPicture step={dealStep} onStep={setDealStep}>
+                <StepList items={entry.steps ?? []} current={dealStep} className="mt-0" />
+              </DealPicture>
+            </span>
+          ) : (
+            (entry.steps ?? entry.ways) && <StepList items={entry.steps ?? entry.ways ?? []} />
           )}
           {entry.note && (
             // One short line, only where it adds to the card: what a button or a See also covers isn't said again
@@ -85,7 +74,7 @@ export function HowToLine({
             </span>
           )}
           {entry.tips && <TipBox tips={entry.tips} />}
-          {entry.related && <SeeAlso ids={entry.related} onOpen={onOpenRule} />}
+          {entry.related && <SeeAlso links={entry.related} onOpen={onOpenRule} />}
         </>
       )}
     </li>

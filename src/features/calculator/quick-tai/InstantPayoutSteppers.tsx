@@ -20,7 +20,10 @@ export const INSTANT_COPY: Record<InstantKind, { name: string; hint: string }> =
     name: 'Animal or flower payout',
     hint: 'You got cat and rat, or rooster and centipede (all four animals is both), or both flowers with your seat’s number',
   },
-  bonusPayoutAtStart: { name: 'Held at the start (An Yao 暗咬)', hint: 'You had them in your very first tiles, so they pay double' },
+  bonusPayoutAtStart: {
+    name: 'In your starting tiles (An Yao 暗咬)',
+    hint: 'Both tiles of the pair were in your starting tiles (the tiles you were dealt, before replacing any flowers or animals), so it pays double',
+  },
   bonusSet: { name: 'Four flowers of one colour', hint: 'All four red flowers, or all four blue flowers' },
   otherFlowerPair: { name: 'Another seat’s flower pair', hint: 'Both flowers with another player’s number: only that player pays you' },
 };
@@ -37,7 +40,7 @@ export function InstantPayoutSteppers({ counts, kinds, onChange }: Props) {
     <Panel
       title="Instant payouts"
       icon={<BoltIcon />}
-      hint="You get this money instantly, even if you don’t win. It adds no tai, so count your animals and flowers in Agreed tai too."
+      hint="You get this money instantly, even if you don’t win. It adds no tai, so count your animals and flowers in the tai above too."
     >
       <div className="mt-3">
         {kinds.map((kind) => {

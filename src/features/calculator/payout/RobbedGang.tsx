@@ -7,19 +7,22 @@ import { Switch } from '@/components/ui/switch';
  */
 export function RobbedGang({ checked, onChange }: { checked: boolean; onChange: (on: boolean) => void }) {
   return (
-    <label
-      className="relative z-1 inline-flex cursor-pointer items-center gap-2 text-small font-bold whitespace-nowrap text-cream select-none"
-      title="You won on the tile another player added to their Pong to make a Gang"
-    >
-      <span>
-        <WithChinese>Robbed a Gang (抢杠) +1</WithChinese>
+    <label className="relative z-1 flex cursor-pointer flex-col gap-1 text-cream select-none">
+      <span className="inline-flex items-center gap-2 text-small font-bold whitespace-nowrap">
+        <span>
+          <WithChinese>Robbed a Gang (抢杠) +1</WithChinese>
+        </span>
+        <Switch
+          size="sm"
+          checked={checked}
+          onCheckedChange={(on: boolean) => onChange(on)}
+          className="focus-visible:outline-gold data-checked:bg-gold data-unchecked:bg-cream/30"
+        />
       </span>
-      <Switch
-        size="sm"
-        checked={checked}
-        onCheckedChange={(on: boolean) => onChange(on)}
-        className="focus-visible:outline-gold data-checked:bg-gold data-unchecked:bg-cream/30"
-      />
+      {/* Said here, not only in a tooltip, which a phone never shows */}
+      <span className="text-caption leading-[1.35] font-normal text-cream/80">
+        <WithChinese>You won on the tile another player added to their Pong 碰 to make a Gang 杠.</WithChinese>
+      </span>
     </label>
   );
 }

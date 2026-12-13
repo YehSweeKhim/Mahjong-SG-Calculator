@@ -33,7 +33,7 @@ const ILLUSTRATIONS: Record<string, Group[]> = {
   'zi-mo': [],
   'men-qing': [],
   'robbing-the-gang': [
-    { label: 'Their Pong 碰', tiles: three('circle-5') },
+    { label: 'Another player’s Pong 碰', tiles: three('circle-5') },
     { label: 'The fourth tile, which you take', tiles: ['circle-5'] },
   ],
   'seat-flower': [
@@ -84,8 +84,8 @@ const ILLUSTRATIONS: Record<string, Group[]> = {
   ],
   'eight-flowers': [
     { label: 'All eight flowers', tiles: [...flowers('red'), ...flowers('blue')] },
-    { label: 'or your seven', tiles: [...flowers('red'), ...flowers('blue').slice(0, 3)] },
-    { label: 'and the eighth, from another player', tiles: ['flower-blue-4'] },
+    { label: 'or any seven of them', tiles: [...flowers('red'), ...flowers('blue').slice(0, 3)] },
+    { label: 'plus the eighth, taken from another player', tiles: ['flower-blue-4'] },
   ],
   goal: [
     { label: 'Chi 吃', tiles: ['bamboo-1', 'bamboo-2', 'bamboo-3'] },
@@ -109,7 +109,7 @@ const ILLUSTRATIONS: Record<string, Group[]> = {
     { label: 'Flowers', tiles: flowers('red') },
     { label: 'Animals', tiles: ANIMALS },
   ],
-  'drawing-bonus-tiles': [{ label: 'Show it, then take another', tiles: ['flower-red-1', 'animal-cat'] }],
+  'drawing-bonus-tiles': [{ label: 'Show it face up, then take a replacement', tiles: ['flower-red-1', 'animal-cat'] }],
   'gang-payout': [
     { label: 'Gang 杠', tiles: ['circle-5', 'circle-5', 'circle-5', 'circle-5'] },
     { label: 'Concealed Gang 暗杠', tiles: ['circle-5', 'circle-5', 'circle-5', 'circle-5'], faceDownEnds: true },

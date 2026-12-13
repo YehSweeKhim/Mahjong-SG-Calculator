@@ -113,8 +113,8 @@ export function BonusTiles({ bonus, seatWind, anYao, chasingPingHu, onToggle, on
       </div>
       <div className="mt-3 flex flex-col gap-1.5">
         <Hint>
-          Paid instantly: both your flowers (the {WINDS.indexOf(seatWind) + 1}s), four flowers of one colour, cat with rat, or rooster with
-          centipede
+          Paid instantly: both flowers numbered {WINDS.indexOf(seatWind) + 1} (your seat’s number), all four flowers of one colour, cat with
+          rat, or rooster with centipede
         </Hint>
         {chasingPingHu && bonus.tiles.length > 0 && (
           <Hint>
@@ -125,7 +125,7 @@ export function BonusTiles({ bonus, seatWind, anYao, chasingPingHu, onToggle, on
       {anYao && bonus.tiles.length > 0 && (
         <SwitchRow
           label="Held in my starting tiles (An Yao 暗咬 2×)"
-          description="Did you start the hand with these? Switch on and they pay you double"
+          description="Were these in your starting tiles (the tiles you were dealt, before replacing any flowers or animals)? If so, switch on, and their instant payouts double"
           checked={bonus.heldAtStart}
           onChange={onHeldAtStartChange}
         />

@@ -8,6 +8,8 @@ interface Props {
   description: string;
   /** Where the Guide shows more than the line here can */
   guide?: { ruleId: string; name: string };
+  /** What a Guide button points at to find this row (see TableSettingsPage) */
+  setting?: string;
   checked: boolean;
   onChange: (on: boolean) => void;
   onOpenRule: (ruleId: string) => void;
@@ -18,10 +20,13 @@ interface Props {
  * the explanation are each a label for the switch, so tapping either flips it; the button between them is
  * outside both, so it never does.
  */
-export function HouseRuleRow({ label, description, guide, checked, onChange, onOpenRule }: Props) {
+export function HouseRuleRow({ label, description, guide, setting, checked, onChange, onOpenRule }: Props) {
   const id = useId();
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-border py-3 last:border-b-0">
+    <div
+      data-setting={setting}
+      className="flex items-center justify-between gap-4 border-b border-border py-3 transition-colors duration-500 last:border-b-0 data-[marked=true]:bg-primary/10"
+    >
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <label className="cursor-pointer text-label font-bold" htmlFor={id}>

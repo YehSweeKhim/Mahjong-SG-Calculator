@@ -58,8 +58,8 @@ describe('The table pill', () => {
 
     expect(seatPart()).toHaveAccessibleName('Your seat: East. Go to the compass');
     expect(roundPart()).toHaveAccessibleName('Round: East. Go to the compass');
-    expect(winPart()).toHaveAccessibleName('Won by Discard. Go to how you won');
-    expect(winPart()).toHaveTextContent('Discard');
+    expect(winPart()).toHaveAccessibleName('Won by discard. Go to how you won');
+    expect(winPart()).toHaveTextContent('By discard');
     expect(screen.getByRole('banner')).toContainElement(pill());
   });
 

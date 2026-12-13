@@ -102,7 +102,7 @@ describe('Scoring a built hand', () => {
     ).toBeInTheDocument();
   });
 
-  it('a hand over the tai limit is paid at the limit, and the tai chip says what it was capped from', async () => {
+  it('a hand over the tai limit is paid at the limit, and the tai chip says the limit was reached', async () => {
     const user = userEvent.setup();
     render(<App storage={createMemoryStorage()} />);
 
@@ -126,7 +126,7 @@ describe('Scoring a built hand', () => {
     ]);
 
     expect(within(payoutRegion()).getByText('5 tai')).toBeInTheDocument();
-    expect(within(payoutRegion()).getByText('capped from 9')).toBeInTheDocument();
+    expect(within(payoutRegion()).getByText('tai limit reached')).toBeInTheDocument();
     // 5 tai at 50¢ / $1 under Shooter pay
     expect(payoutAmount()).toBe('$32.00');
     expect(within(payoutRegion()).getByRole('list', { name: 'How you scored 9 tai' })).toBeInTheDocument();

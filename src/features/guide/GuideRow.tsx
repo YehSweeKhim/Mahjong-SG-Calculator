@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import type { GuideEntry, GuideExample } from '@/rules';
 import { WithChinese } from '@/components/WithChinese';
 import { AlertIcon } from '@/components/icons';
@@ -7,7 +7,6 @@ import { RED_PACKET, INSET, PANEL } from '@/lib/surfaces';
 import { ITEM_TEXT, ITEM_TITLE } from '@/lib/typography';
 import { SeeAlso } from './SeeAlso';
 import { TipBox } from './TipBox';
-import { glideTo } from '@/lib/motion';
 import { ExampleTiles } from './pictures/ExampleTiles';
 import { MustKnowPicture } from './pictures/MustKnowPicture';
 import { hasLabelledTiles, LabelledTiles } from './pictures/LabelledTiles';
@@ -29,14 +28,11 @@ interface RowProps {
 export function GuideRow({ entry, highlighted, onToggle, onLoad, onOpenRule, switchedOff }: RowProps) {
   const { ruleId, name, localTerm, badge, houseRule, mustKnow, summary, howToGet, watchOut, tips, related, example, contrasts } = entry;
   const row = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    // Not every environment can scroll (tests have no layout), hence the ?.
-    if (highlighted && row.current) glideTo(row.current);
-  }, [highlighted]);
   return (
     <AccordionItem
       ref={row}
       value={ruleId}
+      data-rule-id={ruleId}
       data-highlighted={highlighted || undefined}
       // The whole card opens and closes it. Its buttons look after themselves, and selecting text is left alone.
       // The keyboard uses the title's button
@@ -44,7 +40,7 @@ export function GuideRow({ entry, highlighted, onToggle, onLoad, onOpenRule, swi
         if ((event.target as Element).closest('button') || window.getSelection()?.toString()) return;
         onToggle();
       }}
-      className={`${PANEL} cursor-pointer scroll-mt-20 px-4 py-3.5 data-[highlighted=true]:ring-2 data-[highlighted=true]:ring-primary max-tablet:px-3.5`}
+      className={`${PANEL} cursor-pointer scroll-mt-20 px-4 py-3.5 transition-shadow duration-300 data-[highlighted=true]:ring-2 data-[highlighted=true]:ring-primary max-tablet:px-3.5`}
     >
       <AccordionTrigger>
         <span className="inline-flex min-w-[68px] shrink-0 justify-center rounded-full bg-primary/10 px-2.5 py-1 text-small font-extrabold text-destructive tabular-nums">
@@ -133,8 +129,7 @@ export function GuideRow({ entry, highlighted, onToggle, onLoad, onOpenRule, swi
             </p>
           </div>
         </div>
-        {tips && <TipBox tips={tips} />}
-        {related && <SeeAlso ids={related} onOpen={onOpenRule} />}
+        {/* Read how to get it, then try it: the button comes before the tips, and before See also, which leads away from the card */}
         <div className="mt-3 flex flex-wrap items-center gap-2 empty:hidden">
           {example && (
             <button type="button" className={LOAD_BUTTON} onClick={() => onLoad(example)}>
@@ -142,6 +137,8 @@ export function GuideRow({ entry, highlighted, onToggle, onLoad, onOpenRule, swi
             </button>
           )}
         </div>
+        {tips && <TipBox tips={tips} />}
+        {related && <SeeAlso links={related} onOpen={onOpenRule} />}
       </AccordionContent>
     </AccordionItem>
   );

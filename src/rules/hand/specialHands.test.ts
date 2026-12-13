@@ -73,7 +73,7 @@ describe('Seven Pairs', () => {
 
     expect(result).toMatchObject({
       status: 'notAWin',
-      message: 'You have seven pairs, but Seven Pairs needs every tile drawn yourself, so it can’t win on a discard.',
+      message: 'You have seven pairs, but Seven Pairs needs every tile drawn yourself, so you can’t win this hand on a discard.',
       notes: [{ ruleId: 'seven-pairs' }],
     });
   });
